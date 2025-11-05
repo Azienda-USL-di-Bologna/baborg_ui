@@ -1,0 +1,149 @@
+@if (ufficiService?.ufficioSelected) {
+  <div
+    class="pool-detail-container"
+    >
+    <div class="pool-detail-header">
+      <div class="pool-detail-header-child left">
+        <h2>{{ ufficiService?.ufficioSelected?.nome }}</h2>
+        <h5 [hidden]="_strutturaSelezionata">(Priva di struttura di appartenenza)</h5>
+      </div>
+      <div class="right">
+        <div class="first-row">
+          @if (!_strutturaSelezionata) {
+            <div class="error-text">Attenzione: selezionare la struttura di appartenenza per salvare!</div>
+            } @if (_strutturaSelezionata && !_strutturaSelezionata.attiva &&
+            ufficiService?.ufficioSelected?.attributiStruttura.idTipologiaStruttura.tipologia === 'Segreteria') {
+            <div class="error-no-papi-vivo">
+              Attenzione: La struttura padre è spenta! Questi segretari non riceverranno sulla scrivania i documenti da smistare!
+            </div>
+          }
+        </div>
+        <!-- da decommentare se anche i pool di assegnamento devono venire segnalati se non trovabili per padre morto -->
+        <!-- <div
+        class="error-no-papi-vivo"
+        *ngIf="
+          !_strutturaSelezionata.attiva &&
+          ufficiService?.ufficioSelected?.attributiStruttura.idTipologiaStruttura.tipologia === 'Assegnamento'
+        "
+        >
+        Attenzione: La struttura padre è spenta! Questo pool di assegnamento non verrà trovato nell'apposita interfaccia!
+      </div> -->
+      <div class="second-row">
+        <p-select
+          class="tipologia-dropdown"
+          [options]="tipologie"
+          placeholder="Seleziona una tipologia..."
+          optionLabel="tipologia"
+          [showClear]="false"
+          (onChange)="handleTipologiaChange($event)"
+          [(ngModel)]="tipologiaSelezionata"
+          [disabled]="!!tipologiaSelezionata"
+          >
+        </p-select>
+        <lib-structures-autocomplete
+          #struttureDropdown
+          class="strutture-dropdown pool-detail-header-child"
+          [filterPerAbilitazioni]="abilitazioni"
+          [enabled]="tipologiaSelezionata != null"
+          [azienda]="azienda"
+          [tooltip]="_tooltip"
+          [strutturaIniziale]="_strutturaSelezionata"
+          [azienda]="azienda"
+          [showPool]="false"
+          [clearEnabled]="false"
+          (strutturaSelezionataEmit)="salvaPadreUfficio($event)"
+          [dataOrganigrammaMode]="dataOrganigrammaMode"
+          >
+        </lib-structures-autocomplete>
+        <button
+          #btn
+          type="button"
+          pButton
+          pTooltip="Svuota Struttura"
+          tooltipPosition="bottom"
+          iconPos="left"
+          icon="pi pi-times"
+          [disabled]="_strutturaSelezionata ? false : true"
+          (click)="svuotaStruttura()"
+          class="button-svuota-struttura"
+        ></button>
+      </div>
+      @if (this.ufficiService.ufficioSelected.version && !showLogs) {
+        <div
+          (click)="loadLogs()"
+          class="icon-container"
+          >
+          <i class="pi pi-clock cronology-icon"></i>
+          <span class="span-csv">Mostra cronologia</span>
+        </div>
+      }
+      @if (showLogs) {
+        <div
+          (click)="showLogs = false"
+          class="icon-container"
+          >
+          <i class="pi pi-times cronology-icon"></i>
+          <span class="span-csv">Nascondi cronologia</span>
+        </div>
+      }
+      <!-- [ngClass]="{'showLogs': showLogs}" -->
+      <!--       <p-button label="Click" (onClick)="stamparoba($event)"></p-button> -->
+    </div>
+  </div>
+  <div
+    #gridContainer
+    class="grid-container p-col"
+    >
+    <div
+      #utentiGrid
+      class="content-left"
+      [ngClass]="{ 'bigger-content-left': !(tipologiaSelezionata && tipologiaSelezionata.associaStrutture) }"
+      >
+      @if (!(tipologiaSelezionata && tipologiaSelezionata.associaStrutture)) {
+        <div
+          class="log-container"
+          [ngClass]="{ showLogs: showLogs }"
+          >
+          <div class="content">
+            <log-viewer [krintFilterOptions]="krintFilterOptions"></log-viewer>
+          </div>
+        </div>
+      }
+      <utenti-ufficio></utenti-ufficio>
+    </div>
+    @if (tipologiaSelezionata && tipologiaSelezionata.associaStrutture) {
+      <div
+        #slider
+        class="slider"
+        >
+        <div></div>
+      </div>
+    }
+    @if (tipologiaSelezionata && tipologiaSelezionata.associaStrutture) {
+      <div
+        #struttureGrid
+        class="content-right"
+        >
+        <div
+          class="log-container"
+          [ngClass]="{ showLogs: showLogs }"
+          >
+          <div class="content">
+            <log-viewer [krintFilterOptions]="krintFilterOptions"></log-viewer>
+          </div>
+        </div>
+        <strutture-ufficio></strutture-ufficio>
+      </div>
+    }
+  </div>
+</div>
+}
+@if (!ufficiService?.ufficioSelected) {
+  <div>
+    <h1 style="margin-left: 1.563rem">
+      Stai lavorando su {{ azienda?.nome }}
+      <br />
+      Selezionare o creare un ufficio.
+    </h1>
+  </div>
+}

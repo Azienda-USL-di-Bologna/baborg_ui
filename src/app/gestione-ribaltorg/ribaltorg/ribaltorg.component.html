@@ -1,0 +1,50 @@
+<div class="p-grid p-justify-center">
+  <div class="p-col-fixed">
+    <button
+      pButton
+      type="button"
+      label="Lancia ribaltone"
+      (click)="mostraPopupLanciaRibaltorgVisible()"
+      class="button-lancio"
+    ></button>
+  </div>
+  <div class="p-col-fixed">
+    <p-button
+      label="Importa/esporta dati csv"
+      (click)="onGoToImportaEsportaDatiCsv()"
+    >
+    </p-button>
+  </div>
+</div>
+<div class="p-col container-ribaltorg p-nogutter">
+  <div class="ribaltorg-container p-col">
+    <p-tabs value="0" (onChange)="onTabChange($event)">
+      <p-tablist>
+        <p-tab value="0">Stato attivazione</p-tab>
+        <p-tab value="1">Storico</p-tab>
+      </p-tablist>
+      <p-tabpanels>
+        <p-tabpanel value="0">
+          <app-stato-attivazione-ribaltoni [refreshStatoAttivazioni]="refreshStatoAttivazioni"></app-stato-attivazione-ribaltoni>
+        </p-tabpanel>
+        <p-tabpanel value="1">
+          <app-storico-lancio-ribaltoni [refreshStoricoLanci]="refreshStoricoLanci"></app-storico-lancio-ribaltoni>
+        </p-tabpanel>
+      </p-tabpanels>
+    </p-tabs>
+  </div>
+</div>
+
+<dialog-lancio-ribaltoni
+  [lancioFast]="ribaltaFast"
+  [azienda]="ribaltamento.idAzienda"
+  [ribaltaArgo]="ribaltamento.ribaltaArgo"
+  [ribaltaInternauta]="ribaltamento.ribaltaInternauta"
+  [popupLanciaRibaltorgVisible]="popupLanciaRibaltorgVisible"
+  [utente]="ribaltamento.idUtente"
+  (closeDialogLancioRibaltoni)="popupLanciaRibaltorgVisible = false"
+>
+</dialog-lancio-ribaltoni>
+
+<p-toast></p-toast>
+<p-confirmDialog [style]="{ width: '50vw' }"></p-confirmDialog>

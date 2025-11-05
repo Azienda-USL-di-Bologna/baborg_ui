@@ -1,0 +1,53 @@
+.fonti-list {
+  display: flex;
+  flex-direction: row;
+  gap: 2rempx;
+}
+
+.label {
+  display: flex;
+  align-self: flex-start;
+
+  .label-icon {
+    margin-right: 0.5rem;
+    font-size: 1.2rem;
+  }
+}
+
+.element-container {
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.section-slider-container {
+  margin-top: 2rem;
+  margin-left: 1rem;
+  width: 100%;
+
+  .element-slider-container {
+    margin-bottom: 0.4rem;
+    display: flex;
+    flex-direction: column;
+
+    .slider-row {
+      display: flex;
+      flex-direction: row;
+      //max-width: 50%;
+
+      .slider-element {
+        align-self: center;
+        margin-right: 2rem;
+      }
+
+      .percent-element {
+        margin-bottom: 0;
+        max-width: 4rem;
+      }
+    }
+  }
+}
+
+.autocomplete-utenti {
+  padding-left: 0rem;
+}

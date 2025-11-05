@@ -1,0 +1,456 @@
+<div class="common-fields-container">
+  <app-shared-components-ribaltone
+    [ribaltoneConf]="ribaltoneConf"
+    [showCodiciEnti]="false"
+    (ribaltoneConfChange)="onRibaltoneConfChange()"
+  />
+</div>
+
+<div class="note-container">
+  <label class="label-note">Note ribaltone:</label>
+  <textarea
+    pInputTextarea
+    id="textarea-descrizione"
+    class="textarea-note"
+    type="text"
+    [(ngModel)]="note"
+    (keyup)="onNoteChange($event)"
+    autoResize="false"
+    resizable="false"
+    placeholder="Inserisci note..."
+  ></textarea>
+</div>
+<p-button
+  class="button-lancia-ribaltone"
+  (onClick)="showPopupLancioRibaltone = true; ribaltoneInCorso = true; onClickAvviaRibaltone()"
+  [disabled]="ribaltoneInCorso"
+  >Lancia Ribaltone</p-button
+>
+
+<!-- POPUP DEL LANCIO DEL RIBALTONE -->
+<p-dialog
+  class="dialog-lancio-ribaltone"
+  header="Ribaltone in corso"
+  [modal]="true"
+  [(visible)]="showPopupLancioRibaltone"
+  [style]="{ width: '80rem', height: '40rem' }"
+  [closable]="true"
+>
+  @if (ribaltoneInCorso) {
+  <div class="p-text-secondary block mb-8">
+    Recupero delle nuove informazioni di organigramma in corso, si prega di attendere per confermare le operazioni.
+  </div>
+  <p-progress-spinner
+    class="flex"
+    ariaLabel="caricamento in corso"
+  />
+
+  } @else if (operations) {
+  <span class="p-text-secondary block mb-8">Di seguito le operazioni previste dal lancio del ribaltone:</span>
+
+  <p-tabs value="0">
+    <p-tablist>
+      <p-tab
+        value="0"
+        class="flex items-center !gap-2"
+      >
+        <span class="font-bold whitespace-nowrap">Anagrafica</span>
+        <p-badge [value]="operations.listOfOperationAnagrafica.length" />
+      </p-tab>
+      <p-tab
+        value="1"
+        class="flex items-center !gap-2"
+      >
+        <span class="font-bold whitespace-nowrap">Appartenenti</span>
+        <p-badge [value]="operations.listOfOperationAppartenente.length" />
+      </p-tab>
+      <p-tab
+        value="2"
+        class="flex items-center !gap-2"
+      >
+        <span class="font-bold whitespace-nowrap">Strutture</span>
+        <p-badge [value]="getFilterdLengthOperationsStruttura(operations)" />
+      </p-tab>
+      <p-tab
+        value="3"
+        class="flex items-center !gap-2"
+      >
+        <span class="font-bold whitespace-nowrap">Trasformazioni</span>
+        <p-badge [value]="operations.listOfOperationTrasformazione.length" />
+      </p-tab>
+      <!-- <p-tab
+          value="4"
+          class="flex items-center !gap-2"
+        >
+          <span class="font-bold whitespace-nowrap">Unificazioni Struttura</span>
+          <p-badge [value]="operations.listOfOperationUnificazioneStruttura.length" />
+        </p-tab>
+        <p-tab
+          value="5"
+          class="flex items-center !gap-2"
+        >
+          <span class="font-bold whitespace-nowrap">Unificazioni Appartenenti</span>
+          <p-badge [value]="operations.listOfOperationUnificazioneAppartenente.length" />
+        </p-tab> -->
+    </p-tablist>
+    <p-tabpanels>
+      <!-- ANAGRAFICA -->
+      <p-tabpanel value="0">
+        <!-- <h3 class="font-black text-2xl">Anagrafica</h3> -->
+        @if (operations.listOfOperationAnagrafica.length > 0) {
+        <ul>
+          @for (operation of operations.listOfOperationAnagrafica; track operation.entitaCoinvolta.codiceFiscale) {
+          <li>
+            @switch (operation.azione) { @case ("INSERT") {
+            <div class="flex items-center gap-4 mb-4">
+              <span>
+                Nuovo indirizzo email
+                <b>{{ operation.entitaCoinvolta.email }}</b>
+                per l'utente
+                <b>{{ operation.entitaCoinvolta.cognome }} {{ operation.entitaCoinvolta.nome }}</b> (<b>{{
+                  operation.entitaCoinvolta.codiceFiscale
+                }}</b
+                >)
+              </span>
+            </div>
+            } @case ("EDIT") {
+            <div class="flex items-center gap-4 mb-4">
+              <span>
+                Aggiornamento indirizzo email
+                <b>{{ operation.entitaCoinvolta.email }}</b>
+                per l'utente
+                <b>{{ operation.entitaCoinvolta.cognome }} {{ operation.entitaCoinvolta.nome }}</b> (<b>{{
+                  operation.entitaCoinvolta.codiceFiscale
+                }}</b
+                >)
+              </span>
+            </div>
+            } @case ("DELETE") {
+            <div class="flex items-center gap-4 mb-4">
+              <span>
+                Rimozione indirizzo email
+                <b>{{ operation.entitaCoinvolta.email }}</b>
+                per l'utente
+                <b>{{ operation.entitaCoinvolta.cognome }} {{ operation.entitaCoinvolta.nome }}</b> (<b>{{
+                  operation.entitaCoinvolta.codiceFiscale
+                }}</b
+                >)
+              </span>
+            </div>
+            } @default {
+            <div>Modifica non riconosciuta</div>
+            } }
+          </li>
+          }
+        </ul>
+        } @else { Non sono previste modifiche alle email degli utenti }
+      </p-tabpanel>
+
+      <!-- APPARTENENTI -->
+      <p-tabpanel value="1">
+        <!-- <h3 class="font-black text-2xl">Appartenenti</h3> -->
+        @if (operations.listOfOperationAppartenente.length > 0) {
+        <ul>
+          @for (operation of operations.listOfOperationAppartenente; track operation.entitaCoinvolta.key ) {
+          <li>
+            @switch (operation.azione) { @case ("INSERT") {
+            <div class="flex items-center gap-4 mb-4">
+              <span>
+                L'utente
+                <b>{{ operation.entitaCoinvolta.cognome }} {{ operation.entitaCoinvolta.nome }}</b> (<b>{{
+                  operation.entitaCoinvolta.codiceFiscale
+                }}</b
+                >) entra a far parte
+                <b>{{ operation.entitaCoinvolta.tipoAppartenenza === "T" ? "direttamente" : "funzionalmente" }}</b>
+                della struttura
+                <b>{{ operation.descrizioniAggiuntive.nomeCasella }} ({{ operation.entitaCoinvolta.idCasella }})</b>
+                <b>{{ operation.entitaCoinvolta.responsabile ? " come responsabile" : "" }}</b>
+              </span>
+            </div>
+            } @case ("EDIT") {
+            <div class="flex items-center gap-4 mb-4">
+              <span>
+                L'utente
+                <b>{{ operation.entitaCoinvolta.cognome }} {{ operation.entitaCoinvolta.nome }}</b> (<b>{{
+                  operation.entitaCoinvolta.codiceFiscale
+                }}</b
+                >) della struttura
+                <b>{{ operation.descrizioniAggiuntive.descrizioneCasella }} ({{ operation.entitaCoinvolta.idCasella }})</b>
+                è stato aggiornato con afferenza
+                <b>{{ operation.entitaCoinvolta.tipoAppartenenza === "T" ? "diretta" : "funzionale" }}</b>
+                <b>{{ operation.entitaCoinvolta.responsabile ? "con ruolo di responsabile" : " senza ruolo di responsabile" }}</b>
+              </span>
+            </div>
+            } @case ("CHIUSURA") {
+            <div class="flex items-center gap-4 mb-4">
+              <span>
+                L'utente
+                <b>{{ operation.entitaCoinvolta.cognome }} {{ operation.entitaCoinvolta.nome }}</b> (<b>{{
+                  operation.entitaCoinvolta.codiceFiscale
+                }}</b
+                >) termina la sua afferenza per la struttura
+                <b>{{ operation.descrizioniAggiuntive.nomeCasella }} ({{ operation.entitaCoinvolta.idCasella }})</b>
+              </span>
+            </div>
+            } @default {
+            <div>Modifica non riconosciuta</div>
+            } }
+          </li>
+          }
+        </ul>
+        } @else { Non sono previste modifiche agli appartenenti }
+      </p-tabpanel>
+
+      <!-- STRUTTURE -->
+      <p-tabpanel value="2">
+        @if (operations.listOfOperationStruttura.length > 0) { @for (operation of operations.listOfOperationStruttura; track
+        operation.entitaCoinvolta.key) { @switch (operation.azione) { @case ("INSERT") {
+        <div class="flex items-center gap-4 mb-4">
+          <span
+            >Creazione struttura <b>{{ operation.entitaCoinvolta.descrizione }}</b> (<b>{{
+              operation.entitaCoinvolta.idCasella
+            }}</b
+            >) come figlia di
+            <b
+              >{{ operation.descrizioniAggiuntive.descrizioneCasellaPadre }} ({{ operation.entitaCoinvolta.idCasellaPadre }})</b
+            ></span
+          >
+        </div>
+        } @case ("EDIT") {
+        <div class="flex items-center gap-4 mb-4">
+          <span
+            >Aggiornamento della struttura <b>{{ operation.entitaCoinvolta.descrizione }} </b> (<b>{{
+              operation.entitaCoinvolta.idCasella
+            }}</b
+            >)</span
+          >
+        </div>
+        } @case ("CHIUSURA") {
+        <div class="flex items-center gap-4 mb-4">
+          <span
+            >Spegnimento della struttura <b>{{ operation.entitaCoinvolta.descrizione }}</b> (<b>{{
+              operation.entitaCoinvolta.idCasella
+            }}</b
+            >)</span
+          >
+        </div>
+        <!-- CAMBIO PADRE E RINOMINA VOGLIAMO RIPORTARLE NELLE TRASFORMAZIONI QUINDI QUI SONO COMMENTATE, LASCIO IL CODiCIE PERCHE' PUO' ESSERE CHE SI CAMBI IDEA E lascio i case per non finire nel default-->
+        } @case ("CAMBIO_PADRE") {
+        <!-- <div class="flex items-center gap-4 mb-4">
+                    <span
+                      >La struttura <b>{{ operation.entitaCoinvolta.descrizione }}</b> (<b>{{ operation.entitaCoinvolta.idCasella }}</b
+                      >) sta cambiando struttura padre</span
+                    >
+                  </div> -->
+        } @case ("RINOMINA") {
+        <!-- <div class="flex items-center gap-4 mb-4">
+                    <span
+                      >La struttura con id_casella (<b>{{ operation.entitaCoinvolta.idCasella }}</b
+                      >) sta cambiando nome in <b>{{ operation.entitaCoinvolta.descrizione }}</b></span
+                    >
+                  </div> -->
+        } @default {
+        <div>Modifica non riconosciuta</div>
+        } } } } @else { Non sono previste modifiche alle strutture }
+      </p-tabpanel>
+
+      <!-- TRASFORMAZIONI -->
+      <p-tabpanel value="3">
+        @if (operations.listOfOperationTrasformazione.length > 0) { @for (operation of operations.listOfOperationTrasformazione;
+        track (operation.entitaCoinvolta.idCasellaPartenza + "_" + operation.entitaCoinvolta.idCasellaArrivo)) { @switch
+        (operation.azione) { @case ("CAMBIO_PADRE") {
+        <div class="flex items-center gap-4 mb-4">
+          <span
+            >Trasformazione per <b>Trasferimento</b> della struttura
+            <b>{{ operation.descrizioniAggiuntive.descrizioneCasella }} ({{ operation.entitaCoinvolta.idCasellaPartenza }})</b>
+            dal padre
+            <b
+              >{{ operation.descrizioniAggiuntive.descrizioneCasellaPadreVecchio }} ({{
+                operation.descrizioniAggiuntive.idCasellaPadreVecchio
+              }}</b
+            >) al padre
+            <b
+              >{{ operation.descrizioniAggiuntive.descrizioneCasellaPadreNuovo }} ({{
+                operation.descrizioniAggiuntive.idCasellaPadreNuovo
+              }})</b
+            ></span
+          >
+        </div>
+        } @case ("RINOMINA") {
+        <div class="flex items-center gap-4 mb-4">
+          <span
+            >Trasformazione per <b>Rinomina</b> della struttura
+            <b>{{ operation.descrizioniAggiuntive.descrizioneCasellaVecchia }}</b> (<b>{{
+              operation.entitaCoinvolta.idCasellaPartenza
+            }}</b
+            >) rinominata in <b>{{ operation.descrizioniAggiuntive.descrizioneCasellaNuova }}</b></span
+          >
+        </div>
+        } @case ("CONFLUENZA") {
+        <div class="flex items-center gap-4 mb-4">
+          <span
+            >Trasformazione per <b>Confluenza</b> per la struttura
+            <b
+              >{{ operation.descrizioniAggiuntive.descrizioneCasellaPartenza }} ({{
+                operation.entitaCoinvolta.idCasellaPartenza
+              }})</b
+            >
+            nella struttura
+            <b
+              >{{ operation.descrizioniAggiuntive.descrizioneCasellaArrivo }} ({{ operation.entitaCoinvolta.idCasellaArrivo }})</b
+            ></span
+          >
+        </div>
+        } @default {
+        <div>
+          Modifica non riconosciuta
+          <pre>{{ operation | json }}</pre>
+        </div>
+        } } } } @else { Non sono previste trasformazioni }
+      </p-tabpanel>
+
+      <!-- UNIFICAZIONI Struttura -->
+      <!-- <p-tabpanel value="4" >
+          @if (operations.listOfOperationUnificazioneStruttura.length > 0) {
+            @for (operation of operations.listOfOperationUnificazioneStruttura; track (operation.entitaCoinvolta.key)) { 
+              {{operation.entitaCoinvolta.key}}
+              @switch (operation.azione) {
+                @case ("CHIUSURA") {
+                  @for (unificazione of operation.unificazioniDaGestire; track (unificazione.idUnificazione)) {
+                    <div class="flex items-center gap-4 mb-4">
+                      <span>A seguito di una trasformazione è stata spenta l'unificazione di tipo <b>{{operation.tipoUnificazione}}</b>
+                        tra la struttura sorgente <b>{{unificazione.nomeStrutturaSorgente}} ({{unificazione.idCasellaSorgente}}) [{{unificazione.nomeAziendaSorgente}}]</b>
+                        e la destinazione <b>{{unificazione.nomeStrutturaDestinazione}} ({{unificazione.idCasellaDestinazione}}) [{{unificazione.nomeAziendaDestinazione}}]</b>
+                      </span>
+                    </div>
+                  }
+                }
+                @case ("INSERT") {
+                  @for (unificazione of operation.unificazioniDaGestire; track (unificazione.idUnificazione)) {
+                    <div class="flex items-center gap-4 mb-4">
+                      <span>La nascente struttura <b>{{operation.entitaCoinvolta.descrizione}}</b> ({{operation.entitaCoinvolta.idCasella}}) è coinvolta in una <b>replica</b>, 
+                        pertanto, col medesimo nome, verrà inserita anche nell'organigramma di <b>{{unificazione.nomeAziendaDestinazione}}</b>
+                      </span>
+                    </div>
+                  }
+                } 
+                @default {
+                  @if (operation.azione === 'RINOMINA' || operation.azione === 'CAMBIO_PADRE') {
+                    @for (unificazione of operation.unificazioniDaGestire; track (unificazione.idUnificazione)) { 
+                      <div class="flex items-center gap-4 mb-4">
+                        <span>A seguito di una trasformazione di {{operation.azione}} è stata aggiornata l'unificazione di tipo <b>{{operation.tipoUnificazione}}</b>
+                          tra la struttura sorgente <b>{{unificazione.nomeStrutturaSorgente}} ({{unificazione.idCasellaSorgente}}) [{{unificazione.nomeAziendaSorgente}}]</b>
+                          e la destinazione <b>{{unificazione.nomeStrutturaDestinazione}} ({{unificazione.idCasellaDestinazione}}) [{{unificazione.nomeAziendaDestinazione}}]</b>
+                        </span>
+                      </div>
+                    }
+                  }
+                  @else {
+                    <div>Modifica non riconosciuta {{operation | json}}</div>
+                  }
+                } 
+              } 
+            } 
+          } 
+          @else { 
+            Nessuna modifica riguardante unificazioni
+          }
+        </p-tabpanel> -->
+      <!-- UNIFICAZIONI Appartententi -->
+      <!-- TODO: Qui non andrebbe usato idStrutturaSorgente, ma servirebbe ivnece il vero nome della struttura su cui si trova l'utente da mettere in descrizioniAggiuntive -->
+      <!-- TODO: manca id azienda -->
+      <!-- <p-tabpanel value="5">
+          @if (operations.listOfOperationUnificazioneAppartenente.length > 0) { 
+            @for (operation of operations.listOfOperationUnificazioneAppartenente; track (operation.entitaCoinvolta.key)) { 
+              @switch (operation.azione) {
+                @case ("INSERT") {
+                  @for (unificazione of operation.pair.strutture; track (unificazione.id)) {
+                    <div class="flex items-center gap-4 mb-4">
+                      @if (operation.pair.tipo === 'FUSIONE') {
+                        <span>
+                          L'utente <b>{{operation.entitaCoinvolta.cognome}} {{operation.entitaCoinvolta.nome}} ({{operation.entitaCoinvolta.codiceFiscale}})</b> viene inserito per la <b>FUSIONE</b> 
+                          tra <b>{{unificazione.idStrutturaSorgente.nome}} ({{unificazione.idStrutturaSorgente.idCasella}})</b>
+                          e <b>{{unificazione.idStrutturaDestinazione.nome}} ({{unificazione.idStrutturaDestinazione.idCasella}})</b>
+                        </span>
+                      }
+                      @if (operation.pair.tipo === 'REPLICA') {
+                        
+                        <span>
+                          L'utente <b>{{operation.entitaCoinvolta.cognome}} {{operation.entitaCoinvolta.nome}} ({{operation.entitaCoinvolta.codiceFiscale}})</b> viene inserito per la <b>REPLICA</b> 
+                          di <b>{{unificazione.idStrutturaSorgente.nome}} ({{unificazione.idStrutturaSorgente.idCasella}})</b>
+                        </span>
+                      }
+                    </div>
+
+                  }
+                }
+                @case ("EDIT") {
+                  @for (unificazione of operation.pair.strutture; track (unificazione.id)) {
+                    <div class="flex items-center gap-4 mb-4">
+                      @if (operation.pair.tipo === 'FUSIONE') {
+                        <span>
+                          L'utente <b>{{operation.entitaCoinvolta.cognome}} {{operation.entitaCoinvolta.nome}} ({{operation.entitaCoinvolta.codiceFiscale}})</b> viene aggiornato per la <b>FUSIONE</b> 
+                          tra <b>{{unificazione.idStrutturaSorgente.nome}} ({{unificazione.idStrutturaSorgente.idCasella}})</b>
+                          e <b>{{unificazione.idStrutturaDestinazione.nome}} ({{unificazione.idStrutturaDestinazione.idCasella}})</b>
+                        </span>
+                      }
+                      @if (operation.pair.tipo === 'REPLICA') {
+                        <span>
+                          L'utente <b>{{operation.entitaCoinvolta.cognome}} {{operation.entitaCoinvolta.nome}} ({{operation.entitaCoinvolta.codiceFiscale}})</b> viene aggiornato per la <b>REPLICA</b> 
+                          di <b>{{unificazione.idStrutturaSorgente.nome}} ({{unificazione.idStrutturaSorgente.idCasella}})</b>
+                        </span>
+                      }
+                    </div>
+                  }
+                }
+                @case ("CHIUSURA") {
+                  @for (unificazione of operation.pair.strutture; track (unificazione.id)) {
+                    <div class="flex items-center gap-4 mb-4">
+                      @if (operation.pair.tipo === 'FUSIONE') {
+                        <span>
+                          L'utente <b>{{operation.entitaCoinvolta.cognome}} {{operation.entitaCoinvolta.nome}} ({{operation.entitaCoinvolta.codiceFiscale}})</b> viene spento per la <b>FUSIONE</b> 
+                          tra <b>{{unificazione.idStrutturaSorgente.nome}} ({{unificazione.idStrutturaSorgente.idCasella}})</b>
+                          e <b>{{unificazione.idStrutturaDestinazione.nome}} ({{unificazione.idStrutturaDestinazione.idCasella}})</b>
+                        </span>
+                      }
+                      @if (operation.pair.tipo === 'REPLICA') {
+                        <span>
+                          L'utente <b>{{operation.entitaCoinvolta.cognome}} {{operation.entitaCoinvolta.nome}} ({{operation.entitaCoinvolta.codiceFiscale}})</b> viene spento per la <b>REPLICA</b> 
+                          di <b>{{unificazione.idStrutturaSorgente.nome}} ({{unificazione.idStrutturaSorgente.idCasella}})</b>
+                        </span>
+                      }
+                    </div>
+                  }
+                } @default {
+                  <div>Modifica non riconosciuta {{ operation | json }}</div>
+                }
+              } 
+            } 
+          } 
+          @else { 
+            Nessuna modifica riguardante unificazioni
+          }
+        </p-tabpanel> -->
+    </p-tabpanels>
+  </p-tabs>
+  } @else if (utenteOccupante){ Ribaltone occupato da {{ utenteOccupante.idPersona.descrizione }}
+  } @else {
+  <div class="p-text-secondary block mb-8">
+    errore nel recupero delle operazioni.
+    {{ errorMessageRibaltone | json }}
+  </div>
+  }
+  <ng-template #footer>
+    @if (operations) {
+    <p-button
+      label="Annulla ribaltone"
+      severity="secondary"
+      (click)="showPopupLancioRibaltone = false; onClickAnnullaRibaltone()"
+    />
+    <p-button
+      label="Conferma importazione dati"
+      (click)="showPopupLancioRibaltone = false; onClickConfermaRibaltone()"
+    />
+    }
+  </ng-template>
+</p-dialog>

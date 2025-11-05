@@ -1,0 +1,52 @@
+:host {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.combo-aziende-container {
+  margin-bottom: 1rem;
+  display: flex;
+}
+.storico-container {
+  height: 100%;
+  width: 100%;
+}
+.label {
+  display: flex;
+  align-self: flex-start;
+}
+.splitter {
+  display: flex;
+  height: 100;
+}
+::ng-deep .p-splitter {
+  height: 100%;
+  width: 100%;
+}
+.empty-message-container {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  flex-direction: column;
+}
+.label-empty-message {
+  display: flex;
+  align-self: center;
+  margin-top: 2rem;
+  font-size: 1rem;
+
+  font-weight: bold;
+  text-align: center;
+}
+.panel-cronologia {
+  width: 100%;
+  .storico-label {
+    margin-left: 1rem;
+    display: flex;
+    align-self: flex-start;
+    font-size: 1.8rem;
+    color: #936;
+  }
+}

@@ -1,0 +1,31 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.tabs {
+  max-height: 3rem;
+  align-self: center;
+  margin-right: 1rem;
+}
+.combo-aziende-container {
+  margin: 1rem;
+  display: flex;
+}
+
+.tab-ribaltone {
+  display: flex;
+  align-self: end;
+
+  margin-left: 1rem;
+}
+
+.header {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.body {
+  margin: 1rem;
+}

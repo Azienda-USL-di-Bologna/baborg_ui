@@ -1,0 +1,101 @@
+::ng-deep .tipologie-documentali-caption-container {
+  .p-datable-header {
+    height: 2rem;
+
+    align-items: center;
+
+    .span-ereditati {
+      font-weight: lighter;
+    }
+
+    .icon-container {
+      display: flex;
+      flex-direction: row;
+      cursor: pointer !important;
+
+      color: #203244;
+
+      &:hover {
+        color: #936;
+      }
+
+      .add-icon {
+        font-size: 1rem;
+        padding-right: 0.5rem;
+      }
+    }
+  }
+
+  /*   .search.p-autocomplete.p-component.p-autocomplete-dd {
+    padding-right: 0rem !important;
+  } */
+}
+
+.suggestion-item {
+  display: flex;
+  flex-direction: column;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+}
+
+.p-element {
+  width: 100%;
+}
+
+.item-container {
+  align-content: center;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.delete-icon {
+  padding-left: 0.3rem;
+  align-self: center;
+
+  cursor: pointer !important;
+
+  color: #203244;
+
+  &:hover {
+    color: #936;
+  }
+
+  .add-icon {
+    font-size: 1rem;
+    padding-right: 0.5rem;
+  }
+}
+
+.p-autocomplete-panel {
+  max-width: 0px;
+  overflow-y: auto;
+}
+
+::ng-deep .ui-autocomplete-item {
+  white-space: nowrap;
+  /* Impedisce il testo di andare a capo */
+  max-width: 70%;
+  overflow: hidden;
+  /* Nasconde il testo in eccesso */
+  text-overflow: ellipsis;
+  /* Aggiunge i puntini di sospensione */
+}
+
+::ng-deep .nome-label {
+  padding-top: 1rem;
+}
+
+::ng-deep .ui-autocomplete {
+  padding: 0.5rem 0;
+
+  .p-autocomplete-dropdown.p-button-icon-only {
+    display: none;
+  }
+}
+
+::ng-deep .footerspan {
+  margin-left: 1.3rem;
+  margin-bottom: 1.3rem;
+}

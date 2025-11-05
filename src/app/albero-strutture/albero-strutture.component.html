@@ -1,0 +1,52 @@
+<div #ricerca>
+  <div class="p-flex">
+    <div class="p-lg-12">
+      @if (_searchType == 'entrambi') {
+        <p-selectButton
+          [options]="searchButtons"
+          [(ngModel)]="selectedSearchType"
+          [styleClass]="'select-button'"
+          >
+        </p-selectButton>
+      }
+    </div>
+  </div>
+
+  @if (selectedSearchType == 'strutture') {
+    <app-combo-strutture-new
+      [azienda]="_azienda"
+      (strutturaSelezionataEmit)="strutturaSelezionataDaComboRecived($event)"
+      >
+    </app-combo-strutture-new>
+  }
+
+  @if (selectedSearchType == 'utenti') {
+    <app-combo-utenti
+      [azienda]="_azienda"
+      (utenteStrutturaSelezionatoEmit)="utenteStrutturaSelezionatoRecived($event)"
+      >
+    </app-combo-utenti>
+  }
+</div>
+
+<p-tree
+  #mytree
+  [value]="nodes"
+  [selectionMode]="_selectionType"
+  [propagateSelectionUp]="false"
+  [propagateSelectionDown]="_propagateSelectionDown"
+  [(selection)]="selectedNode"
+  (onNodeExpand)="handleEvent('onNodeExpand', $event)"
+  (onNodeSelect)="handleEvent('onNodeSelect', $event)"
+  (onNodeUnselect)="handleEvent('onNodeUnselect', $event)"
+  [styleClass]="'tree-strutture'"
+  class="treestyle flex-child"
+  emptyMessage=" "
+  >
+  <ng-template
+    let-node
+    pTemplate="default"
+    >
+    <span pTooltip="{{ node.tooltip }}">{{ node.label }}</span>
+  </ng-template>
+</p-tree>

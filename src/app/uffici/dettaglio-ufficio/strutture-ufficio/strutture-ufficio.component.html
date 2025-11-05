@@ -1,0 +1,150 @@
+<p-fieldset
+  legend="Strutture Connesse"
+  class="strutture-ufficio-container"
+  >
+  <p-toast
+    position="top-right"
+    key="t-permessi"
+  ></p-toast>
+
+  <div>
+    <lib-structures-autocomplete
+      class="cerca-strutture"
+      [enabled]="true"
+      [azienda]="azienda"
+      [clearEnabled]="true"
+      [filterPerAbilitazioni]="abilitazioni"
+      [showPool]="false"
+      placeholder="Cerca una struttura per associarla al pool.."
+      (strutturaSelezionataEmit)="addPermessoUfficio($event)"
+      [strutturaIniziale]="strutturaPermessoSelezionata"
+      [dataOrganigrammaMode]="dataOrganigrammaMode"
+      >
+    </lib-structures-autocomplete>
+  </div>
+
+  <!-- [filterByPredicates]="predicatiUtente" -->
+  <!-- <ul class="lista-strutture">
+  <li *ngFor="let permesso of permessiUfficio; let i=index;" class="list-item">
+    <div *ngIf="permesso.soggetto.table === 'strutture' && permesso.categorie[0].permessi[0]">
+      <div class="content-left">
+        {{permesso.soggetto.descrizione}}
+      </div>
+      <div class="content-right" *ngIf="permesso.soggetto.table === 'strutture'">
+        <div class="general-field">
+          <label for="checkbox-propaga">Propaga</label>
+          <p-checkbox
+              [pTooltip]="permesso.categorie[0].permessi[0].propaga_soggetto ?
+                'Togli propagazione a strutture figlie': 'Propaga a strutture figlie'"
+            tooltipPosition="top"
+            id="checkbox-propaga"
+            [(ngModel)]="permesso.categorie[0].permessi[0].propaga_soggetto"
+            [ngModelOptions]="{standalone: true}"
+            [binary]="true"
+            (onChange)="updatePermessoUfficio($event)">
+          </p-checkbox>
+        </div>
+        <span
+          pTooltip="Elimina struttura associata"
+          class="material-icons-outlined icona-delete"
+          (click)="removePermesso(permesso)">
+          delete
+        </span>
+      </div>
+    </div>
+  </li>
+</ul> -->
+<div class="lista-strutture-connesse">
+  <p-listbox
+    #struttureConnesseList
+    class="container-lista-strutture-connesse"
+    [options]="permessiUfficio"
+    [(ngModel)]="permessoUfficio"
+    [metaKeySelection]="false"
+    [filter]="false"
+    optionLabel="soggetto.descrizione"
+    >
+    <ng-template pTemplate="header">
+      <div class="p-listbox-header ng-star-inserted">
+        <div class="p-listbox-filter-container ng-star-inserted">
+          <div class="d-flex cerca-box">
+            <div class="search-wrapper">
+              <input
+                #search
+                [(ngModel)]="struttureConnesseList.filterValue"
+                type="text"
+                pInputText
+                required
+                size="30"
+                placeholder="Filtra..."
+                class="input-find"
+                minlength="3"
+                />
+                <button
+                  class="material-icons close-icon"
+                  type="reset"
+                  aria-label="Cancella ricerca"
+                  (click)="clearFilter($event)"
+                  >
+                  close
+                </button>
+                <span
+                  class="custom-search-span pi pi-search"
+                  aria-label="Ricerca"
+                ></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+      <ng-template
+        let-permesso
+        pTemplate="item"
+        >
+        @if (permesso.soggetto.table === 'strutture' && permesso.categorie[0].permessi[0]) {
+          <div
+            class="list-item"
+            >
+            <div class="content-left">
+              {{ permesso.soggetto.descrizione }}
+            </div>
+            @if (permesso.soggetto.table === 'strutture') {
+              <div
+                class="content-right"
+                >
+                <div class="general-field">
+                  <label for="checkbox-propaga">Propaga</label>
+                  <p-checkbox
+                [pTooltip]="
+                  permesso.categorie[0].permessi[0].propaga_soggetto
+                    ? 'Togli propagazione a strutture figlie'
+                    : 'Propaga a strutture figlie'
+                "
+                    tooltipPosition="top"
+                    id="checkbox-propaga"
+                    [(ngModel)]="permesso.categorie[0].permessi[0].propaga_soggetto"
+                    [ngModelOptions]="{ standalone: true }"
+                    [binary]="true"
+                    (onChange)="updatePermessoUfficio(permesso)"
+                    >
+                  </p-checkbox>
+                </div>
+              </div>
+            }
+            <div class="content-right-right">
+              @if (hasUserThePermission(permesso.soggetto.id_provenienza)) {
+                <span
+                  pTooltip="Elimina struttura associata"
+                  class="material-icons-outlined icona-delete"
+                  (click)="removePermesso(permesso)"
+                  >
+                  delete
+                </span>
+              }
+            </div>
+          </div>
+        }
+      </ng-template>
+    </p-listbox>
+  </div>
+</p-fieldset>

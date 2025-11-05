@@ -1,0 +1,79 @@
+<!-- <div class="combo-aziende-container">
+  <app-combo-aziende
+    [azienda]="selectedAzienda"
+    [readonly]="false"
+    [idAziendeSceglibili]="idAziendeSceglibili"
+    [enabled]="comboAziendaEnabled"
+    (aziendaChange)="onAziendaChange($event)"
+  />
+</div> -->
+
+<div
+  *ngIf="selectedAzienda == null"
+  class="empty-message-container"
+>
+  <label class="label-empty-message"> Selezionare un azienda </label>
+</div>
+<p-splitter
+  *ngIf="selectedAzienda != null"
+  styleClass="mb-8 splitter"
+>
+  <ng-template #panel>
+    <p-tabs
+      (valueChange)="onTabChange($event)"
+      value="0"
+    >
+      <p-tablist>
+        <p-tab value="0">Automatico</p-tab>
+        <p-tab value="1">Lancio manuale</p-tab>
+      </p-tablist>
+      <p-tabpanels>
+        <p-tabpanel value="0">
+          <!-- Automatico -->
+          <app-lancio-ribaltone-automatico
+            [azienda]="selectedAzienda"
+            [ribaltoneConf]="ribaltoneConf"
+          />
+        </p-tabpanel>
+        <p-tabpanel value="1">
+          <!-- Manuale -->
+          <app-lancio-ribaltone-manuale
+            [azienda]="selectedAzienda"
+            [ribaltoneConf]="ribaltoneConf"
+          />
+        </p-tabpanel>
+      </p-tabpanels>
+    </p-tabs>
+  </ng-template>
+  <ng-template #panel>
+    <!-- Storico -->
+    <!-- <p-tabs
+      (valueChange)="onTabChange($event)"
+      value="0"
+    >
+      <p-tablist>
+        <p-tab value="0">Cronologia</p-tab>
+      </p-tablist>
+      <p-tabpanels>
+        <p-tabpanel value="0">
+          <div class="storico-container">
+            <app-storico-ribaltoni
+              [azienda]="selectedAzienda"
+              [refreshStoricoLanci]="true"
+            ></app-storico-ribaltoni>
+          </div>
+        </p-tabpanel>
+      </p-tabpanels>
+    </p-tabs> -->
+    <p-panel
+      class="panel-cronologia"
+      header="Cronologia"
+    >
+      <div class="storico-container">
+        <app-storico-ribaltoni
+          [azienda]="selectedAzienda"
+          [refreshStoricoLanci]="true"
+        ></app-storico-ribaltoni></div
+    ></p-panel>
+  </ng-template>
+</p-splitter>

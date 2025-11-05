@@ -1,0 +1,225 @@
+:host {
+  height: 100%;
+}
+
+.pool-detail-container {
+  display: flex;
+  overflow: hidden;
+  height: 100%;
+  flex-direction: column;
+}
+
+::ng-deep .pool-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-right: 0.35rem;
+
+  .left {
+    min-width: 20rem;
+  }
+
+  .right {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: baseline;
+    //width: 100%;
+    align-items: end;
+
+    .first-row {
+      display: flex;
+      flex-direction: row;
+      justify-content: flex-end;
+      width: 100%;
+      align-items: end;
+    }
+
+    .second-row {
+      display: flex;
+      flex-direction: row;
+      justify-content: flex-end;
+      width: 100%;
+      align-items: end;
+
+      .tipologia-dropdown {
+        width: 16rem !important;
+      }
+
+      .strutture-dropdown {
+        width: 25rem !important;
+
+        p-autocomplete {
+          width: 25rem !important;
+        }
+      }
+    }
+
+    .error-text {
+      color: red;
+      font-size: 0.8em;
+      text-align: center;
+      padding-right: 0.19rem;
+    }
+
+    .error-no-papi-vivo {
+      color: red;
+      font-size: 0.9em;
+      font-weight: bold;
+      text-align: center;
+      padding-right: 0.19rem;
+    }
+  }
+}
+
+.pool-detail-header-child {
+  /* flex: 1;
+  min-width: 0%; */
+  //word-break: break-all;
+  h2 {
+    margin: 0;
+    margin-left: 0.6rem;
+  }
+
+  h5 {
+    margin: 0;
+    margin-left: 0.6rem;
+  }
+}
+
+// .pool-detail-header-child-grow-little {
+//  /*  flex: 1;
+//   min-width: 0%;
+//   word-break: break-all;
+//   flex-grow: 0.5 */
+// }
+.grid-container {
+  height: 100%;
+  display: flex;
+  flex: 1;
+  position: relative;
+  flex-direction: row;
+  margin-top: 0.3rem;
+  min-height: 0;
+  padding-bottom: 0;
+
+  .content-left {
+    display: flex;
+    flex-direction: column;
+    width: 60%;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .bigger-content-left {
+    width: 100%;
+  }
+
+  .content-right {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .slider {
+    position: relative;
+    cursor: w-resize;
+    border: solid 0.06rem grey;
+    width: 0.3rem;
+    border-top: none;
+    border-bottom: none;
+    height: calc(100% - 1rem);
+    top: 1rem;
+    // height: 100%;
+    display: inline-block;
+    overflow: hidden;
+  }
+
+  .slider::before {
+    content: "";
+    border: dotted 0.13rem grey;
+    position: absolute;
+    left: 0;
+    width: 0rem;
+    height: 1.125rem;
+    //background-color: black;
+    // serve per centrarlo rispetto all'altezza del padre
+    top: 50%;
+    // serve per far si che sia centrato rispettto all'altezza di se stesso
+    transform: translateY(-50%);
+  }
+}
+
+.log-container {
+  align-self: end;
+  position: absolute;
+  /* width: 100%; */
+  width: calc(100% - 0.5rem);
+  overflow: hidden;
+  height: 0rem;
+  transition: height 1s;
+  z-index: 99;
+  overflow-y: scroll;
+  background-color: #f4f4f4;
+  max-width: 40rem;
+  position: absolute;
+  //background-image: linear-gradient(315deg, #f1dfd1 0%, #f4f4f4 74%);
+  .header {
+    margin: 0.813rem;
+    cursor: pointer;
+    text-align: right;
+    text-decoration: underline;
+    position: relative;
+
+    &:hover {
+      font-weight: bold;
+    }
+
+    i {
+      position: absolute;
+      right: 7.75rem;
+      font-size: 1.25rem;
+    }
+  }
+}
+
+.showLogs {
+  height: 100%;
+}
+
+.ultima-modifica {
+  text-decoration: underline;
+
+  &:hover {
+    font-weight: bold;
+    cursor: pointer;
+  }
+}
+
+.button-svuota-struttura {
+  align-self: center;
+}
+
+::ng-deep .icon-container {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  cursor: pointer !important;
+  padding-top: 1.5rem;
+  color: #203244;
+  &:hover {
+    color: #936;
+  }
+
+  .cronology-icon {
+    align-self: center;
+    font-size: 1.5rem;
+  }
+
+  .span-csv {
+    font-size: 0.9rem;
+    padding: 0.5rem;
+  }
+}

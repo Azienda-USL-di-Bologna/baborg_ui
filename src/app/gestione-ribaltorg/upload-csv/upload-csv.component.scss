@@ -1,0 +1,54 @@
+:host {
+  display: flex;
+}
+
+:host,
+.page-container,
+app-upload-csv-table {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.legenda {
+  border: 0.06rem solid #a6a6a6;
+  border-radius: 0.438rem;
+  font-size: 0.9em;
+}
+
+.legenda-title {
+  text-align: center;
+  font-weight: bold;
+  padding-bottom: 0.5em;
+}
+
+.legenda-list {
+  margin: 0;
+  padding: 0 1em;
+}
+
+.col {
+  counter-reset: section;
+  list-style-type: none;
+}
+
+.col > li::before {
+  counter-increment: section;
+  content: counters(section, ".") ". ";
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.left-box {
+  min-width: 24rem;
+
+  .box-bottoni {
+    display: flex;
+    flex-direction: row;
+    gap: 0.5rem;
+  }
+}

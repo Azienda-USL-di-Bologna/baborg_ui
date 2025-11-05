@@ -1,0 +1,114 @@
+.utenti-ufficio-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+}
+::ng-deep utenti-ufficio .p-fieldset.p-component {
+  height: 100%;
+  min-width: auto;
+
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  legend {
+    padding: 0.438rem 0.875rem !important;
+  }
+
+  .p-toggleable-content {
+    overflow-y: hidden;
+    height: 100%;
+  }
+
+  .p-fieldset-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+  }
+}
+
+// .search-utenti {
+//     // flex: 1;
+// }
+.autocomplete-utenti {
+  padding: 0;
+}
+.table-utenti {
+  flex: 1;
+  padding-top: 0.938rem;
+  height: 100%;
+  width: 100%;
+  white-space: nowrap;
+  .column-class-nome {
+    width: 11.563rem;
+    max-width: 11.563rem;
+    min-width: 11.563rem;
+    text-align: center;
+  }
+  .column-class-struttura {
+    /* width: ;
+        max-width: ; */
+    min-width: 7.5rem;
+    white-space: normal;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+  }
+  .column-class-cognome {
+    width: 11.563rem;
+    max-width: 11.563rem;
+    min-width: 11.563rem;
+    text-align: center;
+  }
+  .column-class-cf {
+    width: 11.563rem;
+    max-width: 11.563rem;
+    min-width: 11.563rem;
+    text-align: center;
+  }
+  .delete-column {
+    text-align: center;
+    padding: 0;
+    width: 1.875rem;
+    max-width: 1.875rem;
+    span {
+      cursor: pointer;
+      color: #223446;
+      &:hover {
+        color: #993366;
+      }
+    }
+  }
+  .header-column {
+    width: 11.688rem;
+    min-width: 11.688rem;
+    white-space: nowrap;
+    .Cognome {
+      width: 100%;
+    }
+  }
+}
+::ng-deep .p-datatable {
+  height: 100%;
+  overflow: hidden;
+  .p-datatable-scrollable-wrapper {
+    height: 100%;
+    overflow: hidden;
+    .p-datatable-scrollable-view {
+      height: 100%;
+      /* overflow: hidden; */
+      display: flex;
+      flex-direction: column;
+      .p-datatable-scrollable-body {
+        flex: 1;
+        max-height: initial !important;
+        /* height: 100%;
+                overflow: hidden; */
+      }
+    }
+  }
+}
+::ng-deep .p-fieldset-content-container {
+  height: 100%;
+}

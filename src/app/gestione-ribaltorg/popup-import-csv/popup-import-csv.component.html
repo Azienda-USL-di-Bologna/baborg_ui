@@ -1,0 +1,115 @@
+<!-- open dialog on Importa csv click-->
+<p-dialog
+  #dialog
+  header="Importa da csv"
+  [(visible)]="display"
+  [modal]="true"
+  [maximizable]="false"
+  [style]="{ width: '50vw', minWidth: '40rem' }"
+  [closeOnEscape]="false"
+  [closable]="true"
+  (onHide)="onCloseFileUploadDialog()"
+  [appendTo]="'body'"
+>
+  <div
+    class="col-12"
+    style="margin: 0 auto"
+  >
+    <div>
+      <div class="main-container">
+        <div class="fields-container">
+          <div class="field-container">
+            <div style="margin: 0 auto">
+              <div style="padding: 0">
+                <div>
+                  <label
+                    class="col-fixed"
+                    style="padding-right: 0"
+                    >Categoria:</label
+                  >
+                  <div>
+                    <p-select
+                      class="tipo-select"
+                      [options]="tipi"
+                      [(ngModel)]="selectedTipo"
+                      placeholder="Scegli tipo"
+                      optionLabel="label"
+                      appendTo="body"
+                      [showClear]="true"
+                      [required]="true"
+                    >
+                    </p-select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          @if (ribaltoneUsaNuovoImportatoreCSV) {
+          <div class="field-container separatore">
+            <label class="field-label">Separatore CSV</label>
+            <input
+              class="separatore"
+              type="text"
+              pInputText
+              [(ngModel)]="separatore"
+              placeholder="Scegli tipo"
+            />
+          </div>
+          }
+        </div>
+        <div class="legenda">
+          <i
+            class="pi pi-exclamation-triangle info"
+            aria-hidden="true"
+          >
+          </i>
+
+          <div class="text-info">
+            Se è necessario un aggiornamento completo dei dati, si consiglia di attendere l'esito di ogni singolo caricamento
+            prima di proseguire con il successivo, nel seguente ordine: <br />1. Strutture 2. Appartenenti 3. Responsabili 4.
+            Trasformazioni 5. Anagrafica.
+          </div>
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="box-upload">
+          <p-fileUpload
+            #fubauto
+            name="myfile[]"
+            accept=".csv"
+            [maxFileSize]="100000000"
+            invalidFileSizeMessageDetail="La dimensione massima di upload è di 10 Megabyte"
+            uploadLabel="Importa da csv"
+            cancelLabel="Annulla"
+            chooseLabel="Scegli File"
+            [customUpload]="true"
+            (uploadHandler)="beforeUploadCheckHeader($event)"
+            [showUploadButton]="false"
+            [showCancelButton]="false"
+            [disabled]="selectedTipo == null"
+          >
+          </p-fileUpload>
+          <div class="buttons-container mt-4">
+            <button
+              [disabled]="fubauto.files.length === 0"
+              class="buttons"
+              pButton
+              type="button"
+              label="Avvia import"
+              (click)="fubauto.upload()"
+            ></button>
+            <button
+              pButton
+              type="button"
+              label="Annulla"
+              class="p-button-secondary buttons"
+              (click)="onCloseFileUploadDialog()"
+            ></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</p-dialog>
+
+<p-toast key="toastFeedbackPopup"></p-toast>

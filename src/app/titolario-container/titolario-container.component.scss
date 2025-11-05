@@ -1,0 +1,54 @@
+:host {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.caption {
+  display: flex;
+  flex-direction: row;
+  height: 4rem;
+  justify-content: space-between;
+  align-items: center;
+
+  .azienda-filter {
+    display: flex;
+    flex-direction: row;
+    padding: 1rem 0rem 1rem 1rem; //su destra giu sinistra
+  }
+
+  .button-container {
+    padding: 0rem 1rem 0rem 1rem; //su destra giu sinistra
+
+    .tabs {
+      ::ng-deep .p-selectbutton {
+        flex-wrap: nowrap;
+        display: flex;
+
+        .p-button {
+          border: 1px solid #9da3a9 !important;
+          //color: #333333;
+          //background: #f4f4f4 !important;
+
+          &:hover {
+            color: #333333 !important;
+            background: #993366 !important;
+            border-color: #993366 !important;
+          }
+
+          .p-button-label {
+            white-space: nowrap;
+          }
+        }
+
+        .p-highlight {
+          color: white !important;
+          background: #203244 !important;
+        }
+      }
+    }
+  }
+}

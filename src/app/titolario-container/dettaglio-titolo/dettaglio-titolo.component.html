@@ -1,0 +1,167 @@
+@if (selectedTitolo) {
+  <p-panel
+    class="panel-dettaglio-titolo"
+    >
+    <ng-template pTemplate="header">
+      <div class="header-dettaglio">
+        <div class="classificazione-nome">
+          @if (showNumerazioneGerarchica) {
+            <strong class="classificazione">[{{ selectedTitolo.classificazione }}] -</strong>
+            } @if (!editingMode) {
+            <strong class="nome">{{ selectedTitolo.nome }}</strong>
+            }@else{
+            <input
+              #inputNomeEdit
+              [(ngModel)]="selectedTitolo.nome"
+              class="inputnome"
+              (keydown.enter)="onClickConfirmEditing()"
+              (blur)="onClickConfirmEditing()"
+              />
+            }
+          </div>
+          @if (!editingMode) {
+            @if (!readOnly) {
+              <i
+                pTooltip="Rinomina"
+                tooltipPosition="bottom"
+                class="pi pi-pencil icon edit-icon"
+                (click)="onClickEditIcon()"
+              ></i>
+            }
+          } @else {
+            <i
+              class="pi pi-check icon confirm-icon"
+              (click)="onClickConfirmEditing()"
+            ></i>
+          }
+        </div>
+      </ng-template>
+      <div class="dettaglio">
+        <!--DESCRIZIONE-->
+        <div class="descrizione-container">
+          <span class="header-descrizione">
+            <label>Descrizione</label>@if (!readOnly) {
+            <span>(Specifica lo scopo del titolo)</span>
+          }
+          @if (isSavingDescrizione && !errorSaving) {
+            <div
+              class="salvataggio-message-container"
+              >
+              <i class="pi pi-spin pi-spinner"></i>
+              <span> Salvataggio</span>
+            </div>
+          }
+          @if (isSavingDescrizione && errorSaving) {
+            <div
+              class="error-message-container"
+              >
+              <i class="pi pi-exclamation-triangle icon-error"></i>
+              <span class="span-errore-salvataggio">Errore nel salvataggio...</span>
+            </div>
+          }
+        </span>
+        <textarea
+          pInputTextarea
+          id="textarea-descrizione"
+          class="textarea-descrizione"
+          type="text"
+          [disabled]="readOnly"
+          [(ngModel)]="selectedTitolo.descrizione"
+          (keyup)="onDescrizioneChange($event)"
+          autoResize="false"
+          resizable="false"
+          placeholder="Inserisci una descrizione..."
+        ></textarea>
+      </div>
+      <!--NOTE-->
+      @if (showNote) {
+        <div
+          class="note-container"
+          >
+          <span class="header-note">
+            <label class="label-note">Note operative</label>
+            @if (isSavingNote && !errorSaving) {
+              <div>
+                <i class="pi pi-spin pi-spinner"></i>
+                <span> Salvataggio</span>
+              </div>
+            }
+            @if (isSavingNote && errorSaving) {
+              <div
+                class="error-message-container"
+                >
+                <i class="pi pi-exclamation-triangle icon-error"></i>
+                <span class="span-errore-salvataggio">Errore nel salvataggio...</span>
+              </div>
+            }
+          </span>
+          <textarea
+            class="text-area-note"
+            [disabled]="readOnly"
+            pInputTextarea
+            (keyup)="onNoteChange($event)"
+            autoResize="false"
+            [(ngModel)]="selectedTitolo.note"
+            placeholder="Inserisci note..."
+          ></textarea>
+        </div>
+      }
+      <!--CONVERGENZE-->
+      @if (showConvergenze && presentiConvergenze) {
+        <app-convergenze-titolo
+          [readOnly]="readOnly"
+          [tipoDettaglio]="tipoAlberoDettaglio"
+          class="convergenze-component"
+          [selectedTitolo]="selectedTitolo"
+        ></app-convergenze-titolo>
+      }
+      <!--DIRAMAZIONI-->
+      @if (showDiramazioni && presentiDiramazioni) {
+        <app-diramazioni-titolo
+          class="diramazioni-component"
+          [readOnly]="readOnly"
+          [tipoDettaglio]="tipoAlberoDettaglio"
+          [selectedTitolo]="selectedTitolo"
+        ></app-diramazioni-titolo>
+      }
+      @if (
+        (showDiramazioni || showConvergenze) &&
+        !presentiDiramazioni &&
+        !presentiConvergenze &&
+        tipoAlberoDettaglio == 'build-corrente'
+        ) {
+        <label
+          class="label-diramazioni-empty"
+          >Non è ancora stata indicata una destinazione per questo titolo nel titolario bozza.</label
+          >
+        }@if (
+        (showDiramazioni || showConvergenze) &&
+        !presentiDiramazioni &&
+        !presentiConvergenze &&
+        tipoAlberoDettaglio == 'build-bozza'
+        ) {
+        <label
+          class="label-diramazioni-empty"
+          >Questo titolo non ha ancora nessuna derivazione dal titolario corrente.</label
+          >
+        }
+        <!--TIPOLOGIE DOCUMENTALI (MASSIMARI)-->
+        @if (showTipologieDocumentali) {
+          <app-tipologie-documentali
+            class="tipologiedocumentali"
+            [readOnly]="readOnly"
+            [idSelectedAzienda]="idSelectedAzienda"
+            [titolo]="selectedTitolo"
+          ></app-tipologie-documentali>
+        }
+      </div>
+    </p-panel>
+  }
+  <p-confirmDialog
+    #cd5
+    [key]="confermaEditNomeDettaglioBozzaKey"
+    acceptLabel="Confermo"
+    rejectLabel="Annulla"
+    appendTo="body"
+    >
+  </p-confirmDialog>

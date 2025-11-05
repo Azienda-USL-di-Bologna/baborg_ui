@@ -1,0 +1,11 @@
+<prp-header
+  [addToRight]="headerTemplate"
+  [appName]="appName"
+  [logoPath]="'assets/images/logo.png'"
+></prp-header>
+<ng-template #headerTemplate>
+  <header-features [params]="headerFeaturesConfig"></header-features>
+</ng-template>
+<div class="content">
+  <router-outlet></router-outlet>
+</div>

@@ -1,0 +1,49 @@
+@if (showTabView && (loggedUser.isCA() || loggedUser.isCI())) {
+  <p-tabs value="0">
+    <p-tablist>
+      <p-tab value="0">Correnti</p-tab>
+      <p-tab value="1">Bozza</p-tab>
+      <p-tab value="2">Storico</p-tab>
+    </p-tablist>
+    <p-tabpanels>
+      <p-tabpanel value="0"
+        leftIcon="pi pi-calendar"
+        headerStyleClass="header"
+      ><!--  [cache]="cacheCorrenti" -->
+          <app-strutture-unificate
+            [stato]="STATI.Corrente"
+            (reloadDataEmit)="reloadDataRecived($event)"
+          ></app-strutture-unificate>
+      </p-tabpanel>
+      <p-tabpanel value="1"
+        leftIcon="pi pi-pencil"
+        headerStyleClass="header"
+      ><!-- 
+        [cache]="cacheBozza" -->
+          <app-strutture-unificate
+            [stato]="STATI.Bozza"
+            (reloadDataEmit)="reloadDataRecived($event)"
+          ></app-strutture-unificate>
+      </p-tabpanel>
+      <p-tabpanel value="2"
+        leftIcon="pi pi-calendar-times"
+        headerStyleClass="header"
+      ><!-- 
+        [cache]="cacheStorico" -->
+          <app-strutture-unificate [stato]="STATI.Storico"></app-strutture-unificate>
+        
+      </p-tabpanel>
+    </p-tabpanels>
+  </p-tabs>
+}
+@if (!showTabView) {
+  <h2>Il tuo ruolo non può vedere nessuna tab</h2>
+}
+<p-confirmDialog
+  header="Conferma"
+  icon="pi pi-exclamation-triangle"
+  acceptLabel="Sì"
+  rejectLabel="No"
+  #cd
+>
+</p-confirmDialog>

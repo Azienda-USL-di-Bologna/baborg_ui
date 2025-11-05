@@ -1,0 +1,93 @@
+:host {
+  display: flex;
+}
+
+:host,
+.page-container,
+app-upload-csv-table {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.page-top {
+  width: 71%;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  padding-bottom: 1rem;
+
+  .button-esporta-organigramma-attuale {
+    align-self: flex-end;
+  }
+}
+.legenda {
+  width: fit-content;
+  align-self: start;
+  border: 0.06rem solid #a6a6a6;
+  border-radius: 0.438rem;
+  font-size: 0.8em;
+  // margin-right: 40rem;
+}
+.legenda-title {
+  text-align: center;
+  font-weight: bold;
+  padding-bottom: 0.5em;
+}
+
+.legenda-list {
+  margin: 0;
+  padding: 0 1em;
+}
+
+.col {
+  counter-reset: section;
+  list-style-type: none;
+}
+
+.col > li::before {
+  counter-increment: section;
+  content: counters(section, ".") ". ";
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.left-box {
+  min-width: 24rem;
+
+  .box-bottoni {
+    display: flex;
+    flex-direction: row;
+    gap: 0.5rem;
+  }
+}
+.buttons-container {
+  display: flex;
+  flex-direction: row;
+  .button {
+    margin-left: 1rem;
+  }
+}
+.header-container {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+
+  .header-text {
+    align-self: center;
+    font-weight: bold;
+  }
+}
+
+.buttons-container {
+  align-self: flex-end;
+  .button {
+    margin: 0rem;
+    margin-right: 1rem;
+  }
+}

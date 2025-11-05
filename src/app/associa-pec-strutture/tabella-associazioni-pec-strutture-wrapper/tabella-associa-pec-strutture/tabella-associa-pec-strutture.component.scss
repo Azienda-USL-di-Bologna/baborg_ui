@@ -1,0 +1,28 @@
+:host .struttura-selezionata {
+  margin: 0;
+}
+.up-buttons {
+  text-align: right;
+}
+:host ::ng-deep .up-buttons button {
+  /* float: right; */
+  width: auto;
+  margin-left: 0.3rem;
+  height: 2.188rem;
+  line-height: 2.188rem;
+}
+
+:host ::ng-deep .button-gestori {
+  height: 2.357em !important;
+  right: 0.06rem;
+  position: absolute;
+  top: 25%;
+}
+
+:host ::ng-deep .cell-with-button {
+  position: relative;
+}
+
+::ng-deep .pec-dialog .p-dialog-content.p-widget-content {
+  height: 100%;
+}

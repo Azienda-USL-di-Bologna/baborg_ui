@@ -1,0 +1,76 @@
+<p-table stripedRows
+  [value]="storicoAttivazioni"
+  [columns]="cols"
+  >
+  <ng-template
+    pTemplate="header"
+    let-columns
+    >
+    <tr>
+      @for (col of columns; track col) {
+        <th
+          [style.width]="col.style?.width"
+          >
+          {{ col.header }}
+        </th>
+      }
+    </tr>
+  </ng-template>
+  <ng-template
+    pTemplate="body"
+    let-rowData
+    let-columns="columns"
+    >
+    <tr>
+      @for (col of columns; track col) {
+        <td
+          [ngStyle]="col.style"
+          >
+          @if (col.field === 'dataInserimentoRiga') {
+            <div>
+              {{ getDateDisplay(rowData.dataInserimentoRiga) }}
+            </div>
+          }
+          @if (col.field === 'fonteRibaltone') {
+            <span>
+              {{ rowData[col.field] }}
+            </span>
+          }
+          @if (col.field === 'ribaltaInternauta') {
+            <span>
+              {{ rowData[col.field] ? "Sì" : "No" }}
+            </span>
+          }
+          @if (col.field === 'ribaltaArgo') {
+            <span>
+              {{ rowData[col.field] ? "Sì" : "No" }}
+            </span>
+          }
+          @if (col.field === 'idUtente.idPersona.descrizione') {
+            <span>
+              {{ rowData.idUtente?.idPersona.descrizione }}
+            </span>
+          }
+          @if (col.field === 'note') {
+            <span>
+              {{ rowData[col.field] }}
+            </span>
+          }
+        </td>
+      }
+    </tr>
+  </ng-template>
+  <ng-template
+    pTemplate="emptymessage"
+    let-columns
+    >
+    <tr>
+      <td
+        [attr.colspan]="columns.length"
+        style="text-align: center"
+        >
+        Non ci sono dati da mostrare
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

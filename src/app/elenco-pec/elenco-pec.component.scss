@@ -1,0 +1,16 @@
+:host {
+  height: 100%;
+  overflow: hidden;
+}
+
+.container-elenco-pec {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  .app {
+    // sflex: 1 1 0;
+    height: 100%;
+  }
+}

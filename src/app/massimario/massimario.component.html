@@ -1,0 +1,17 @@
+<div class="ui-fluid p-grid page-massimario-container">
+  <div
+    class="p-col-3"
+    style="margin: 0 auto"
+    >
+    @if (multiAzienda) {
+      <app-combo-aziende
+        (aziendaChange)="aziendaSelezionataRecived($event)"
+        [azienda]="_aziendaInput"
+        [filterByRole]="true"
+        >
+      </app-combo-aziende>
+    }
+  </div>
+
+  <tabella-massimario [aziendaSelezionata]="_aziendaSelezionata"></tabella-massimario>
+</div>

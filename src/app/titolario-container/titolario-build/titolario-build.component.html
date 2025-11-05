@@ -1,0 +1,618 @@
+<p-splitter
+  styleClass="main-splitter"
+  [panelSizes]="[33, 33, 33]"
+  [minSizes]="[20, 20, 20]"
+  [gutterSize]="4"
+  [ngClass]="{ 'disabled-separator': modalitaScegliTitoloPerConvergenza || modalitaScegliTitoliPerDiramazione }"
+  >
+  <ng-template pTemplate>
+    <!-- COLONNA A SINISTRA (TITOLARIO CORRENTE) -->
+    <p-splitter
+      [ngClass]="{ 'disabled-portion': modalitaScegliTitoloPerConvergenza || modalitaScegliTitoliPerDiramazione }"
+      styleClass="main-splitter"
+      [panelSizes]="[70, 30]"
+      [minSizes]="[20, 20]"
+      [gutterSize]="4"
+      layout="vertical"
+      >
+      <ng-template pTemplate>
+        <!-- ALBERO TITOLI CORRENTE-->
+        <div class="albero-corrente-container">
+          <div class="header">
+            <label class="caption-label">TITOLARIO<br />CORRENTE</label>
+            @if (!faseStarting) {
+              <div class="icons-container">
+                <!-- Icona finta che serve solo a distanziare in modo giusto le altre icone-->
+                <div style="opacity: 0%">
+                  <i class="pi pi-lock icon"></i>
+                  <span class="label-header-function">icona - finta</span>
+                </div>
+                <div
+                  class="icon-div colored-generic-icon"
+                  tooltipPosition="bottom"
+                  (click)="onClicDiramaHeaderIcon()"
+                  >
+                  <i class="pi pi-code icon"></i>
+                  <span class="label-header-function">Dirama</span>
+                </div>
+                <div
+                  class="icon-div colored-generic-icon"
+                  (click)="onClickConvergiMultiIcon()"
+                  >
+                  <i class="pi pi-directions icon"></i>
+                  <span class="label-header-function">Convergi</span>
+                </div>
+                <div
+                  class="icon-div colored-generic-icon"
+                  (click)="onClickCopiaIcon()"
+                  >
+                  <i class="pi pi-copy icon"></i>
+                  <span class="label-header-function">Copia</span>
+                </div>
+              </div>
+            }
+          </div>
+          <titoli-tree
+            #alberoTitoliCorrente
+            id="treeCorrente"
+            class="albero-titoli-corrente"
+            [tipoAlbero]="titolarioSharedService.tipiAlberoEnum.buildCorrente"
+            [faseStarting]="faseStarting"
+            [idAzienda]="idAzienda"
+            [selectedVersione]="versioneCorrente"
+            (titoloSelezionatoEmit)="selectedTitoloCorrenteReceived($event)"
+            (nodiSelezionatiEmit)="selectedNodesAlberoCorrenteReceived($event)"
+            [draggableNodes]="false"
+            [droppableNodes]="false"
+            [draggableScope]="['group1', 'group2']"
+            (dragstart)="onNodeDragStart($event)"
+            [originDragTreeId]="originTreeId"
+          ></titoli-tree>
+        </div>
+      </ng-template>
+      <ng-template pTemplate>
+        <!-- DETTAGLIO TITOLO CORRENTE -->
+        <div class="dettaglio-titolo-container">
+          @if (selectedTitoloCorrente) {
+            <dettaglio-titolo
+              #dettaglioTitoloCorrente
+              [tipoAlberoDettaglio]="titolarioSharedService.tipiAlberoEnum.buildCorrente"
+              [idSelectedAzienda]="idAzienda"
+              [selectedVersione]="versioneCorrente"
+              [selectedTitolo]="selectedTitoloCorrente"
+              [readOnly]="true"
+            ></dettaglio-titolo>
+            } @if (!selectedTitoloCorrente) {
+            <div class="placeholder">
+              <span class="emptymessage">Selezionare un titolo sull'albero per visualizzarne i dettagli</span>
+            </div>
+          }
+        </div>
+      </ng-template>
+    </p-splitter>
+  </ng-template>
+  <ng-template pTemplate>
+    <!-- COLONNA CENTRALE -->
+    <p-splitter
+      #ccccc
+      styleClass="main-splitter"
+      [panelSizes]="[70, 30]"
+      [minSizes]="[1, 1]"
+      [gutterSize]="4"
+      layout="vertical"
+      >
+      <ng-template pTemplate>
+        <!-- ALBERO BOZZA-->
+        <div
+          class="albero-bozza-container"
+          #alberoTitoliBozza1
+          >
+          <div
+            class="header"
+            #alberoTitoliBozza2
+            >
+            @if (versioneBozzaOStarting?.stato === 'NEW') {
+              <label class="caption-label">TITOLARIO<br />BOZZA</label>
+              } @if (versioneBozzaOStarting?.stato === 'STARTING') {
+              <label class="caption-label"
+                >TITOLARIO BOZZA<br />Sarà avviato il
+                {{ (versioneBozzaOStarting && versioneBozzaOStarting.dataInizio ? versioneBozzaOStarting.dataInizio : dateAvvioTitolario) | date : "dd/MM/yyyy" }}</label
+                >
+              }
+              <div
+                class="icons-container"
+                [ngClass]="{ 'disabled-portion': modalitaScegliTitoloPerConvergenza || modalitaScegliTitoliPerDiramazione }"
+                >
+                @if (versioneBozzaOStarting?.stato === 'NEW') {
+                  <div
+                    class="icon-div colored-generic-icon avvia-titolario-style"
+                    (click)="checkAskAndAvviaTitolario()"
+                    >
+                    <i class="pi pi-play icon"></i>
+                    <span class="label-header-function">Avvia titolario</span>
+                  </div>
+                  } @if (versioneBozzaOStarting?.stato === 'STARTING') {
+                  <div style="opacity: 0%">
+                    <i class="pi pi-lock icon"></i>
+                    <span class="label-header-function">icona - finta</span>
+                  </div>
+                  <div
+                    class="icon-div colored-generic-icon avvia-titolario-style"
+                    (click)="annullaAvviamentoTitolario()"
+                    >
+                    <i class="pi pi-power-off icon"></i>
+                    <span class="label-header-function">Annulla avviamento</span>
+                  </div>
+                }
+                <div
+                  class="icon-div colored-generic-icon"
+                  (click)="checkTitolario()"
+                  >
+                  <i class="pi pi-check-circle icon"></i>
+                  <span class="label-header-function">Check</span>
+                </div>
+                <div
+                  class="icon-div colored-generic-icon"
+                  (click)="infoNoteVisibili = true"
+                  >
+                  <i class="pi pi-file-edit icon"></i>
+                  <span class="label-header-function">Note</span>
+                </div>
+                <div
+                  class="icon-div colored-generic-icon"
+                  (click)="donwloadCSVFileDialog()"
+                  >
+                  <i class="pi pi-download icon"></i>
+                  <span class="label-header-function">Scarica CSV</span>
+                </div>
+                @if(!faseStarting) {
+                  <div
+                    class="icon-div colored-generic-icon"
+                    (click)="onClickAggiungiNuovoTitoloGenericIcon()"
+                    #alberoTitoliBozza8
+                    >
+                    <i class="pi pi-plus icon"></i>
+                    <span class="label-header-function">Nuovo Titolo</span>
+                  </div>
+                }
+              </div>
+            </div>
+            <titoli-tree
+              #alberoTitoliBozza
+              id="treeBozza"
+              class="albero-titoli-bozza"
+              [tipoAlbero]="titolarioSharedService.tipiAlberoEnum.buildBozza"
+              [idAzienda]="idAzienda"
+              [selectedVersione]="versioneBozzaOStarting"
+              [modalitaScegliTitoloPerConvergenza]="modalitaScegliTitoloPerConvergenza"
+              [modalitaScegliTitoliPerDiramazione]="modalitaScegliTitoliPerDiramazione"
+              [faseStarting]="faseStarting"
+              (titoloSelezionatoEmit)="selectedTitoloBozzaReceived($event)"
+              [draggableNodes]="true"
+              [droppableNodes]="true"
+              [draggableScope]="['group1']"
+              [droppableScope]="['group1']"
+              treeId="treebozza"
+            ></titoli-tree>
+          </div>
+        </ng-template>
+        <ng-template pTemplate>
+          <!-- TITOLI IN ELIMINAZIONE -->
+          <div
+            class="albero-chiusi-container"
+            [ngClass]="{ 'disabled-portion': modalitaScegliTitoloPerConvergenza || modalitaScegliTitoliPerDiramazione }"
+            >
+            <div class="header">
+              <label class="caption-label">TITOLI IN CHIUSURA</label>
+            </div>
+            <titoli-tree
+              #alberoTitoliChiusi
+              class="albero-titoli-chiusi"
+              [tipoAlbero]="titolarioSharedService.tipiAlberoEnum.buildChiusi"
+              [faseStarting]="faseStarting"
+              (dragstart)="onNodeDragStart($event)"
+              [idAzienda]="idAzienda"
+              [selectedVersione]="versioneCorrente"
+              [draggableNodes]="false"
+              [droppableNodes]="false"
+              [draggableScope]="['group2']"
+              [droppableScope]="['group2']"
+            ></titoli-tree>
+          </div>
+        </ng-template>
+      </p-splitter>
+    </ng-template>
+    <ng-template pTemplate>
+      <!-- COLONNA DESTRA -->
+      <!-- DETTAGLIO TITOLO BOZZA-->
+      <div
+        class="dettaglio-titolo-container"
+        [ngClass]="{ 'disabled-portion': modalitaScegliTitoloPerConvergenza || modalitaScegliTitoliPerDiramazione }"
+        #alberoTitoliCorrente3
+        >
+        @if (selectedTitoloBozza) {
+          <dettaglio-titolo
+            #dettaglioTitoloCorrente
+            [tipoAlberoDettaglio]="titolarioSharedService.tipiAlberoEnum.buildBozza"
+            [idSelectedAzienda]="idAzienda"
+            [selectedVersione]="versioneBozzaOStarting"
+            [selectedTitolo]="selectedTitoloBozza"
+          ></dettaglio-titolo>
+          } @if (!selectedTitoloBozza) {
+          <div class="placeholder">
+            <span class="emptymessage">Selezionare un titolo sull'albero per visualizzarne i dettagli</span>
+          </div>
+        }
+      </div>
+    </ng-template>
+  </p-splitter>
+
+  <p-dialog
+    header="Header"
+    [modal]="true"
+    [(visible)]="coerenzaTitolarioDialogVisible"
+    [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }"
+    [style]="{ width: '50vw' }"
+    [draggable]="false"
+    [resizable]="false"
+    >
+    <ng-template pTemplate="header">
+      <div class="inline-flex align-items-center justify-content-center gap-2">
+        <span class="font-bold white-space-nowrap"> Risultato controlli di coerenza </span>
+      </div>
+    </ng-template>
+    @if (verificaCoerenzaResult.verificaSuperata) {
+      <span class="block"
+        >I controlli di coerenza hanno avuto esito positivo. Non sono state riscontrate anomalie. Il titolario bozza può essere
+        avviato.</span
+        >
+      } @else {
+        <span class="block"
+          >Sono state riscontrate delle anomalie nel nuovo titolario. Per questo motivo attualmente non si può avviare.</span
+          >
+          <span class="block">Di seguito riportiamo le anomalie riscontrate</span>
+          <ul>
+            @if (verificaCoerenzaResult.titoliSenzaDestinazione?.length > 0) {
+              <li class="mb-1">
+                <h4 class="mb-0 mt-0">Titoli del titolario corrente non associati al nuovo titolario o chiusi</h4>
+                <span class="p-text-secondary block mb-1"
+                  >I seguenti titoli del titolario corrente non hanno una rappresentazione nel titolario bozza. Dovrebbero convergere o
+                  diramarsi nel nuovo titolario oppure dovrebbero venire chiusi.</span
+                  >
+                  <ul>
+                    @for (t of verificaCoerenzaResult.titoliSenzaDestinazione; track t.id) {
+                      <li>
+                        <b>[{{ t.classificazione }}]</b> {{ t.nome }}
+                      </li>
+                    }
+                  </ul>
+                </li>
+                } @if (verificaCoerenzaResult.classificazioniMancanti?.length > 0) {
+                <li class="mb-1">
+                  <h4 class="mb-0 mt-0">Classificazioni mancanti</h4>
+                  <span class="p-text-secondary block mb-1"
+                    >Le seguenti classificazoni sono assenti nel titolario. Il titolario non può avere "buchi" nella classificazione.</span
+                    >
+                    <ul>
+                      @for (t of verificaCoerenzaResult.classificazioniMancanti; track t.classificazione) {
+                        <li>
+                          <b>{{ t.classificazione }}</b>
+                        </li>
+                      }
+                    </ul>
+                  </li>
+                  } @if (verificaCoerenzaResult.classificazioniDoppie?.length > 0) {
+                  <li class="mb-1">
+                    <h4 class="mb-0 mt-0">Classificazioni doppie</h4>
+                    <span class="p-text-secondary block mb-1"
+                      >Le seguenti classificazoni sono presenti più di una volta nel titolario. Il titolario non può avere titoli con la stessa
+                      classificazione.</span
+                      >
+                      <ul>
+                        @for (t of verificaCoerenzaResult.classificazioniDoppie; track t.classificazione) {
+                          <li>
+                            <b>{{ t.classificazione }}</b>
+                          </li>
+                        }
+                      </ul>
+                    </li>
+                    } @if (verificaCoerenzaResult.nomiDoppi?.length > 0) {
+                    <li class="mb-1">
+                      <h4 class="mb-0 mt-0">Nomi doppi</h4>
+                      <span class="p-text-secondary block mb-1"
+                        >I seguenti titoli sono presenti più volte nel titolario. Il titolario non può avere titoli con lo stesso nome.</span
+                        >
+                        <ul>
+                          @for (t of verificaCoerenzaResult.nomiDoppi; track t.classificazione) {
+                            <li>
+                              <b>{{ t.nome }}</b>
+                            </li>
+                          }
+                        </ul>
+                      </li>
+                      } @if (verificaCoerenzaResult.titoliUtilizzatiPiuVolte?.length > 0) {
+                      <li class="mb-1">
+                        <h4 class="mb-0 mt-0">Titoli del titolario corrente hanno più destinazioni nel titolario bozza</h4>
+                        <span class="p-text-secondary block mb-1"
+                          >I seguenti titoli del titolario corrente hanno contemporanemante più destinazioni nel titolario bozza. Dovrebbero
+                          convergere o diramarsi nel nuovo titolario oppure dovrebbero venire chiusi, non sono permesse più azioni
+                          contemporanemante.</span
+                          >
+                          <ul>
+                            @for (t of verificaCoerenzaResult.titoliUtilizzatiPiuVolte; track t.id) {
+                              <li>
+                                <b>[{{ t.classificazione }}]</b> {{ t.nome }}
+                              </li>
+                            }
+                          </ul>
+                        </li>
+                        } @if (verificaCoerenzaResult.titoliConPiuOrigini?.length > 0) {
+                        <li class="mb-1">
+                          <h4 class="mb-0 mt-0">Titoli del titolario bozza hanno più origini dal titolario corrente</h4>
+                          <span class="p-text-secondary block mb-1"
+                            >I seguenti titoli del titolario bozza hanno contemporanemante più origini dal titolario corrente. Dovrebbero nascere da
+                            una convergenza o da una diramazione che parte dal titolario corrente, non sono permesse più azioni
+                            contemporanemante.</span
+                            >
+                            <ul>
+                              @for (t of verificaCoerenzaResult.titoliConPiuOrigini; track t.id) {
+                                <li>
+                                  <b>[{{ t.classificazione }}]</b> {{ t.nome }}
+                                </li>
+                              }
+                            </ul>
+                          </li>
+                        }
+                      </ul>
+                    }
+                    <ng-template pTemplate="footer">
+                      <p-button
+                        label="Ho preso visione"
+                        [text]="true"
+                        severity="secondary"
+                        (onClick)="coerenzaTitolarioDialogVisible = false"
+                        />
+                      </ng-template>
+                    </p-dialog>
+
+                    <p-toast key="toastFeedback"></p-toast>
+
+                    <p-dialog
+                      header="Header"
+                      [modal]="true"
+                      [(visible)]="avviaTitolarioDialogVisible"
+                      [style]="{ width: '45rem' }"
+                      [draggable]="false"
+                      [resizable]="false"
+                      >
+                      <ng-template pTemplate="header">
+                        <div class="inline-flex align-items-center justify-content-center gap-2">
+                          <span class="font-bold white-space-nowrap"> Avvia titolario </span>
+                        </div>
+                      </ng-template>
+                      <h3>Scegli la data di avvio del nuovo titolario:</h3>
+                      <p-datepicker
+                        class="max-w-full"
+                        [(ngModel)]="dateAvvioTitolario"
+                        [inline]="true"
+                        [showWeek]="true"
+                        [minDate]="minDateCalendarAvvio"
+                        />
+                        <ng-template pTemplate="footer">
+                          <p-button
+                            label="Conferma e avvia titolario alla data scelta"
+                            [text]="true"
+                            severity="secondary"
+                            (onClick)="avviaTitolarioDialogVisible = false; avviaTitolario()"
+                            />
+                          </ng-template>
+                        </p-dialog>
+                        <p-dialog
+                          header="Scegli dall'albero i titoli su cui vuoi effettuare la diramazione"
+                          [(visible)]="modalitaScegliTitoliPerDiramazione"
+                          [style]="{ width: '45rem' }"
+                          [draggable]="false"
+                          [resizable]="false"
+                          modal="false"
+                          position="right"
+                          [style]="{ width: '34%', height: '41%' }"
+                          appendTo="body"
+                          class="no-header-dialog"
+                          >
+                          <p-table stripedRows
+                            dataKey="id"
+                            editMode="row"
+                            [value]="oggettiTitoliSelezionatiDiramazione"
+                            [scrollable]="true"
+                            scrollHeight="flex"
+                            class="table-selezione-diramazioni"
+                            >
+                            <!--CAPTION-->
+                            <ng-template pTemplate="caption">
+                              <label>La diramazione avverrà sui seguenti titoli</label>
+                            </ng-template>
+                            <!--ELENCO TITOLI SU CUI SI DIRAMA-->
+                            <ng-template
+                              pTemplate="body"
+                              let-oggettoTitoloSelezionatoDiramazione
+                              let-ri="rowIndex"
+                              >
+                              <tr [ngClass]="{ highlight: highlightedRow === ri, 'fade-out': fadeOutRow === ri }">
+                                <td class="nome-column">
+                                  <div class="item-container">
+                                    <div>
+                                      [{{ oggettoTitoloSelezionatoDiramazione.nodoTitoloDiramazione.data.object.classificazione }}]
+                                      {{ oggettoTitoloSelezionatoDiramazione.nodoTitoloDiramazione.data.object.nome }}
+                                    </div>
+                                    <div class="icon-container">
+                                      @if (oggettoTitoloSelezionatoDiramazione.isPrincipale) {
+                                        <i
+                                          pTooltip="Diramazione principale"
+                                          tooltipPosition="bottom"
+                                          class="pi pi-star-fill popup-dirama-icons"
+                                        ></i>
+                                      }
+                                      @if (!oggettoTitoloSelezionatoDiramazione.isPrincipale) {
+                                        <i
+                                          pTooltip="Imposta diramazione come principale"
+                                          tooltipPosition="bottom"
+                                          class="pi pi-star popup-dirama-icons"
+                                          (click)="onClickStarIconOperazionenDiramazionePopup(oggettoTitoloSelezionatoDiramazione)"
+                                        ></i>
+                                      }
+                                      <i
+                                        class="pi pi-times popup-dirama-icons"
+                                        (click)="onClickRemoveDiramazioneDaElencoPopupDiramazione(oggettoTitoloSelezionatoDiramazione)"
+                                      ></i>
+                                    </div>
+                                  </div>
+                                </td>
+                              </tr>
+                            </ng-template>
+                            <ng-template pTemplate="emptymessage">
+                              <tr>
+                                <td colspan="1">Ancora nessun titolo scelto</td>
+                              </tr>
+                            </ng-template>
+                          </p-table>
+                          <ng-template pTemplate="footer">
+                            <p-button
+                              label="Annulla"
+                              [text]="true"
+                              severity="secondary"
+                              (click)="onClickAnnullaOperazioneDiramazione()"
+                              />
+                              <p-button
+                                label="Conferma selezione"
+                                [text]="true"
+                                severity="secondary"
+                                (click)="concludiDiramazioneTitoli()"
+                                />
+                              </ng-template>
+                            </p-dialog>
+
+                            <!-- Confirm-dialog-titoliGiaSpesi per convergenza -->
+                            <p-confirmDialog
+                              #cd10
+                              key="titoliGiaSpesiDuringConvergiKey"
+                              acceptLabel="Prosegui comunque"
+                              rejectLabel="Annulla"
+                              appendTo="body"
+                              >
+                            </p-confirmDialog>
+
+                            <!--Confirm-dialog-ripristinare titoli chiusi in dirama convergi-->
+                            <p-confirmDialog
+                              #cd8
+                              id="cd1"
+                              key="ripristinaTitoliChiusiInCopiaDialogKey"
+                              acceptLabel="Ripristina"
+                              rejectLabel="Non ripristinare"
+                              appendTo="body"
+                              ><!--
+                              [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }"
+                              [style]="{ width: '50vw' }" -->
+                            </p-confirmDialog>
+
+                            <!--Confirm-dialog-titoli presenti in bozza-->
+                            <p-confirmDialog
+                              #cd1
+                              id="cd1"
+                              key="titoliGiaPresentiBozzaDialogKey"
+                              acceptLabel="Continua"
+                              rejectLabel="Annulla"
+                              appendTo="body"
+                              >
+                            </p-confirmDialog>
+
+                            <!-- Confirm-dialog-copia anche figli -->
+                            <p-confirmDialog
+                              #cd6
+                              key="copiaAncheFigliDialogKey"
+                              acceptLabel="Anche figli"
+                              rejectLabel="Senza figli"
+                              appendTo="body"
+                              [closable]="true"
+                              >
+                              <!--  <p-footer class="dialog-footer-container">
+                              <button
+                                type="button"
+                                pButton
+                                icon="pi pi-check"
+                                label="Anche figli"
+                                class="buttons"
+                                (click)="cd6.accept()"
+                              ></button>
+                              <button
+                                type="button"
+                                pButton
+                                icon="pi pi-check "
+                                label="Senza figli"
+                                (click)="cd6.reject()"
+                                class="buttons"
+                              ></button>
+                              <button
+                                type="button"
+                                pButton
+                                icon="pi pi-times "
+                                label="Annulla"
+                                (click)="confirmationService.close()"
+                                class="buttons annulla-button"
+                              ></button>
+                            </ng-template> -->
+                          </p-confirmDialog>
+
+                          <p-dialog
+                            #dialog
+                            appendTo="body"
+                            showEffect="fade"
+                            [modal]="true"
+                            header="Note e Info Versione"
+                            [closable]="false"
+                            [(visible)]="infoNoteVisibili"
+                            >
+                            <div class="ui-g ui-fluid dialog-content">
+                              <!-- [azienda]="{id: 2}" -->
+                              @if (versioneBozzaOStarting?.dataInizio) {
+                                <p>
+                                  La versione è stata attivata dal <label>{{ versioneBozzaOStarting.dataInizio | date : "dd/MM/yyyy" }}</label>
+                                  @if (versioneBozzaOStarting?.dataFine) {
+                                    <span>
+                                      al <label>{{ versioneBozzaOStarting.dataFine | date : "dd/MM/yyyy" }}</label>
+                                    </span>
+                                  }
+                                </p>
+                              }
+
+                              <label>Note</label>
+                              @if (versioneBozzaOStarting) {
+                                <textarea
+                                  label="Note sulla versione"
+                                  rows="3"
+                                  pInputTextarea
+                                  [(ngModel)]="versioneBozzaOStarting.note"
+                                  class="text-area"
+                                  placeholder="Aggiungi delle note.."
+                                  style="width: 100%"
+                                ></textarea>
+                              }
+                            </div>
+                            <ng-template #footer>
+                              <div class="ui-dialog-buttonpane ui-helper-clearfix editing-footer">
+                                <button
+                                  type="button"
+                                  pButton
+                                  icon="pi pi-check"
+                                  (click)="salvaNote($event, versioneBozzaOStarting.note); infoNoteVisibili = false"
+                                  label="Salva"
+                                ></button>
+                                <button
+                                  type="button"
+                                  pButton
+                                  icon="pi pi-times"
+                                  (click)="initializeVersioneBozzaOStarting(); infoNoteVisibili = false"
+                                  label="Annulla"
+                                ></button>
+                              </div>
+                            </ng-template>
+                          </p-dialog>

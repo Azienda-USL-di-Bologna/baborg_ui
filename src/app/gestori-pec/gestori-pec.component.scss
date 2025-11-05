@@ -1,0 +1,172 @@
+.title {
+  text-align: center;
+  margin-bottom: 0;
+  padding: 0;
+
+}
+
+.title .title-label {
+  color: #993366;
+  margin-right: 0.6rem;
+}
+
+.title .title-pec {
+  font-style: italic;
+  font-weight: initial;
+}
+
+.container-buttons {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  width: 100%;
+
+  app-combo-aziende {
+    width: 22rem;
+    margin-right: 1rem;
+  }
+}
+
+/* :host ::ng-deep .up-buttons button {
+  float: right;
+  width: ;
+  margin-left: ;
+  height: ;
+  line-height: ;
+} */
+
+.add-button {
+  float: right;
+}
+
+/* :host ::ng-deep  .p-datatable-scrollable-header {
+  overflow-y: scroll;
+  } */
+
+:host ::ng-deep .p-datatable-scrollable-header-box {
+  margin-right: 1.063rem !important;
+}
+
+:host ::ng-deep .p-datatable-scrollable-body {
+  margin-right: 1.063rem !important;
+}
+
+::-webkit-scrollbar {
+  width: 0.625rem;
+}
+
+:host ::ng-deep .p-datatable-scrollable-header {
+  overflow-y: scroll;
+}
+
+:host ::ng-deep ::-webkit-scrollbar {
+  width: 0rem;
+  background: transparent;
+}
+
+/* :host ::ng-deep  .p-datatable-scrollable-header::-webkit-scrollbar {
+  background: transparent; 
+} */
+
+:host ::ng-deep .table-gestori {
+  box-shadow:
+    0rem 0.625rem 1.188rem #d8d7d7,
+    0rem 0rem 0rem #888;
+}
+
+.add-fields-dialog-container {
+  font-weight: bold;
+  margin-bottom: 1.25rem;
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 1rem;
+  align-items: center;
+
+  .box-utente {
+    width: 100%;
+  }
+
+  .box-permesso {
+    width: 18rem;
+  }
+
+  .box-data {
+    width: 18rem;
+  }
+
+  .box-bottone-add {
+    align-self: end;
+  }
+}
+
+/* // INSERIMENTO DI TANTI UTENTI PER UN SINGOLO PERMESSO (BOCCIATO) 
+.heroes {
+  margin: 0 0 2em 0;
+  list-style-type: none;
+  padding: 0;
+  width: 20em;
+}
+.heroes li {
+  position: relative;
+  cursor: pointer;
+  background-color: #EEE;
+  margin: .5em;
+  padding: .4em;
+  height: 2.2em;
+  border-radius: ;
+}
+
+.heroes span {
+  position: relative;
+  display: block;
+  width: ;
+}
+
+button.delete {
+  position: relative;
+  border: none;
+  padding: 5;
+  left: ;
+  top: -;
+  border-radius: ;
+  height: 1.8em;
+  background-color: gray !important;
+  color: white;
+}
+ */
+
+/* 
+color: #888;
+text-decoration: none;
+position: relative;
+  padding:  ;
+  left: ;
+  top: -;
+width: ; 
+*/
+
+/* :host ::ng-deep body .p-datatable .p-datatable-tbody > tr > td {
+  padding: .25em .5em;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-tbody>tr>td.p-editing-cell input {
+
+}
+ */
+
+::ng-deep .autocomplete-editing-gestori-pec p-autocomplete span input,
+::ng-deep .autocomplete-editing-gestori-pec span input {
+  padding: 0.429em !important;
+  border: 0.06rem solid #a6a6a6 !important;
+}
+
+/* 
+ ::ng-deep  .button-elimina-gestore {
+  padding: .25em .5em !important;
+} */
+
+::ng-deep .aggiunta-modifica-gestore-dialog {
+  width: 75rem;
+}

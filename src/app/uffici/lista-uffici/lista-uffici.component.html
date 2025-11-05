@@ -1,0 +1,258 @@
+@if (loading) {
+  <span
+    class="loading-spinner"
+    >
+    <p-progressSpinner
+      [style]="{ width: '150px', height: '150px' }"
+      animationDuration=".5s"
+      >
+    </p-progressSpinner>
+  </span>
+}
+
+<div class="containter-filter-and-list">
+  <lib-aziende-autocomplete
+    [azienda]="_azienda"
+    (aziendaChange)="selectionEmit($event, 'Azienda')"
+    [idAziendeSceglibili]="idAziendeSceglibili"
+    >
+  </lib-aziende-autocomplete><!--     [filterByRole]="true"
+  -->
+
+  <div class="inputbox">
+    <div class="align-left">
+      <input
+        #addufficio
+        pInputText
+        type="text"
+        name="add ufficio"
+        class="input-ufficio"
+        placeholder="Inserisci un nuovo Pool"
+        (keydown.enter)="openDialog()"
+        [disabled]="disabilita ? true : false"
+        [(ngModel)]="nuovoPool.nome"
+        />
+        <span class="underline"></span>
+        <span
+          class="material-icons-outlined bds-icon-btn"
+          (click)="openDialog()"
+          [ngClass]="disabilita ? 'disabled-button' : ''"
+          >add_box</span
+          >
+        </div>
+      </div>
+      <p-fieldset legend="Lista Pool">
+        <div class="listapool">
+          <p-listbox
+            #myListbox
+            class="container-lista-uffici"
+            [options]="uffici"
+            [(ngModel)]="_ufficio"
+            [metaKeySelection]="false"
+            [filter]="false"
+            optionLabel="nome"
+            (click)="setUfficioSelezionato(_ufficio)"
+            scrollHeight="flex"
+            dataKey="id"
+            >
+            <ng-template pTemplate="header">
+              <div class="p-listbox-header ng-star-inserted">
+                <div class="p-listbox-filter-container ng-star-inserted">
+                  <div class="d-flex cerca-box">
+                    <!-- Ricerca -->
+                    <!-- (keyup.Control)="onKeyUpMoveFocus($event)"  -->
+                    <!-- title="barra di ricerca" -->
+                    <!-- Non metto aria-label="Ricerca messaggi" perché viene letto il placeholder -->
+                    <!-- Non metto role="search" perché altrimenti legge "Punto di riferimento" .. e invece l'ho messo.. mah -->
+                    <!--  -->
+                    <div class="search-wrapper">
+                      <input
+                        #search
+                        [(ngModel)]="myListbox.filterValue"
+                        type="text"
+                        pInputText
+                        required
+                        size="30"
+                        placeholder="Filtra..."
+                        class="input-find"
+                        minlength="3"
+                        />
+                        <button
+                          class="material-icons close-icon"
+                          type="reset"
+                          aria-label="Cancella ricerca"
+                          (click)="clearFilter($event)"
+                          >
+                          close
+                        </button>
+                        <span
+                          class="custom-search-span pi pi-search"
+                          aria-label="Ricerca"
+                        ></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </ng-template>
+              <ng-template
+                #item
+                let-ufficio
+                >
+                <div
+                  class="item-ufficio"
+            [ngClass]="{
+              'ufficio-selezionato': ufficio.id === ufficioSelezionato?.id
+            }"
+                  >
+                  @if (editing !== ufficio.id) {
+                    <div
+                      class="align-left"
+                      >
+                      <span class="nome-ufficio">{{ ufficio.nome }}</span>
+                    </div>
+                  }
+                  @if (editing !== ufficio.id) {
+                    <div
+                      class="align-right"
+                      >
+                      <span
+                        pTooltip="Edita nome pool"
+                        class="material-icons bds-icon-btn"
+                        (click)="modificaUfficio(ufficio, null)"
+                        >create</span
+                        >
+                        <span
+                          pTooltip="Elimina pool"
+                          class="material-icons-outlined bds-icon-btn"
+                          (click)="removeUfficio(ufficio)"
+                          >delete</span
+                          >
+                        </div>
+                      }
+                      @if (editing === ufficio.id) {
+                        <div
+                          class="align-left"
+                          >
+                          <input
+                            #detailufficio
+                            pInputText
+                            type="text"
+                            name="detail-ufficio"
+                            class="input-ufficio"
+                            [value]="ufficio.nome"
+                            (keydown)="$event.stopImmediatePropagation()"
+                            (click)="$event.preventDefault(); $event.stopImmediatePropagation()"
+                (keydown.enter)="
+                  $event.stopImmediatePropagation(); modificaUfficio(ufficio, detailufficio.value); detailufficio.value = null
+                "
+                            />
+                            <span
+                              pTooltip="Salva"
+                              class="material-icons bds-icon-btn"
+                              (click)="modificaUfficio(ufficio, detailufficio.value)"
+                              >done</span
+                              >
+                              <span
+                                pTooltip="Annulla"
+                                class="material-icons bds-icon-btn"
+                                (click)="back()"
+                                >clear</span
+                                >
+                              </div>
+                            }
+                          </div>
+                        </ng-template>
+                      </p-listbox>
+                    </div>
+                  </p-fieldset>
+                </div>
+
+                @if (display) {
+                  <p-dialog
+                    styleClass="lista-uffici-dialog-content"
+                    appendTo="body"
+                    [(visible)]="display"
+                    [style]="{ width: '35rem', height: '25rem' }"
+                    [modal]="true"
+                    header="Inserisci un nuovo Pool"
+                    >
+                    <div>
+                      <label>Nome*</label>
+                      <input
+                        #addufficio
+                        pInputText
+                        type="text"
+                        [(ngModel)]="nuovoPool.nome"
+                        name="add ufficio"
+                        class="input-ufficio-dialog"
+                        [disabled]="disabilita ? true : false"
+                        placeholder="Inserisci un nome"
+                        required
+                        />
+                      </div>
+                      <div class="tipologia-dropdown">
+                        <label>Tipologia*</label>
+                        <p-select
+                          class="tipologia-selector"
+                          [options]="tipologie"
+                          placeholder="Seleziona una tipologia..."
+                          optionLabel="tipologia"
+                          [showClear]="false"
+                          [(ngModel)]="nuovoPool.tipologia"
+                          aria-required="true"
+                          >
+                          ></p-select
+                          >
+                        </div>
+                        <div>
+                          <label>Struttura*</label>
+                          <lib-structures-autocomplete
+                            #struttureDropdown
+                            id="autocompleteField"
+                            class="strutture-dropdown"
+                            class="pool-detail-header-child"
+                            [filterPerAbilitazioni]="abilitazioni"
+                            [tooltip]="nuovoPool?.nome"
+                            [strutturaIniziale]="nuovoPool.strutturaPadre"
+                            [azienda]="aziendaSelezionata"
+                            [showPool]="false"
+                            [clearEnabled]="false"
+                            aria-required="true"
+                            (strutturaSelezionataEmit)="nuovoPool.strutturaPadre = $event"
+                            [dataOrganigrammaMode]="dataOrganigrammaMode"
+                            >
+                          </lib-structures-autocomplete>
+                        </div>
+                        <ng-template pTemplate="footer">
+                          <div class="ui-salvaBtn-chiudiBtn">
+                            <p-button
+                              type="button"
+                              class="salvaBtn"
+                              icon="pi pi-check"
+                              (onClick)="addUfficio(nuovoPool)"
+                              label="Salva"
+                              styleClass="p-button-text"
+                              [ngClass]="disabilita ? 'disabled-button' : ''"
+                              [disabled]="!(nuovoPool.nome && nuovoPool.tipologia && nuovoPool.strutturaPadre)"
+                            ></p-button>
+                            <p-button
+                              type="button"
+                              class="chiudiBtn"
+                              icon="pi pi-times"
+                              (onClick)="display = false; nuovoPool = {}"
+                              label="Chiudi"
+                            ></p-button>
+                          </div>
+                        </ng-template>
+                      </p-dialog>
+                    }
+
+                    <p-toast
+                      position="top-right"
+                      key="t-insert"
+                    ></p-toast>
+                    <p-confirmDialog
+                      header="Conferma"
+                      icon="pi pi-exclamation-triangle"
+                      acceptLabel="Si"
+                    ></p-confirmDialog>

@@ -1,0 +1,95 @@
+:host ::ng-deep {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+::ng-deep p-splitter[styleclass="splitter-titolo"] {
+  flex: 1 1 0 !important;
+}
+
+::ng-deep .splitter-titolo {
+  height: 100%;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+
+  p-splitter {
+    flex: 1 1 0;
+  }
+}
+
+::ng-deep p-panel {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+::ng-deep .header-naviga-versione {
+  padding: 1.2rem 0.9rem 1.2rem 0rem; //su destra giu sinistra
+  display: flex;
+  justify-content: space-between;
+
+  p-autocomplete {
+    width: 20rem;
+  }
+}
+
+::ng-deep .seleziona-versione {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+::ng-deep .naviga-versione {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0rem 1rem 0rem 1rem; //su destra
+}
+
+::ng-deep .icons-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+
+  .icon-container {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer !important;
+    padding: 0.3rem;
+    color: #203244;
+
+    &:hover {
+      color: #936;
+    }
+
+    .download-icon {
+      font-size: 1.5rem;
+      padding-bottom: 0.5rem;
+    }
+
+    .span-csv {
+      font-size: 0.9rem;
+    }
+  }
+}
+
+::ng-deep .placeholder {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+}
+
+::ng-deep .dettaglio-titolo {
+  padding: 1rem 2rem 2rem 2rem;
+  width: 100%;
+  padding-top: 2.2rem;
+  height: 100%;
+}

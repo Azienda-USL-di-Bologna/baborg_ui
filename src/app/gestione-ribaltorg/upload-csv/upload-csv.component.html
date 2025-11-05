@@ -1,0 +1,136 @@
+<header class="grid justify-between">
+  <div class="col-fixed">
+    <h3 style="margin-bottom: 0">Importa/Esporta dati di organigramma</h3>
+  </div>
+  <div class="col-fixed">
+    <p-button
+      label="Ribaltone"
+      icon="pi pi-arrow-left"
+      iconPos="left"
+      (click)="onGoToRibaltone()"
+    ></p-button>
+  </div>
+</header>
+<div style="margin: 0 auto; display: flex !important; flex-direction: row">
+  <div
+    style="padding: 0"
+    class="left-box"
+  >
+    <!-- Combo aziende -->
+    <div class="grid align-center vertical-container col lg-offset-5 md-offset-1 sm-offset-0">
+      <span class="col-fixed">Azienda</span>
+      <div class="col">
+        <app-combo-aziende
+          (aziendaChange)="aziendaSelezionataRecived($event)"
+          [azienda]="_aziendaInput"
+          [filterByRole]="true"
+        >
+        </app-combo-aziende>
+      </div>
+    </div>
+    <!-- Importa csv , Esporta in csv ... buttons-->
+    <div class="box-bottoni">
+      <div class="col-fixed">
+        <p-button
+          label="Importa csv"
+          icon="pi pi-upload"
+          iconPos="left"
+          (click)="showDialogImportaDaCsv()"
+        ></p-button>
+      </div>
+      <div class="col-fixed">
+        <p-button
+          label="Esporta in csv"
+          icon="pi pi-download"
+          iconPos="left"
+          (click)="showDialogEsportaInCsv()"
+        ></p-button>
+      </div>
+    </div>
+  </div>
+  <div class="col lg-4 md-4 sm-12 legenda">
+    <div class="legenda-title">Legenda esiti importazioni</div>
+    <ul
+      class="legenda-list"
+      style="list-style: none"
+    >
+      <li>
+        <span style="font-weight: bold">OK:</span>
+        L'import si è concluso con successo.
+      </li>
+      <li>
+        <span style="font-weight: bold">ANOMALIE:</span>
+        L'import si è concluso ma sono state riscontrate anomalie non bloccanti, si veda report CSV.
+      </li>
+      <li>
+        <span style="font-weight: bold">ERRORE BLOCCANTE:</span>
+        L'import si è concluso ma sono stati riscontrati errori per cui il file non è stato caricato. Vedi report CSV.
+      </li>
+    </ul>
+  </div>
+</div>
+
+<!-- open dialog on Importa csv click-->
+
+<app-popup-import-csv
+  [(display)]="displayImporta"
+  [azienda]="_aziendaSelezionata"
+></app-popup-import-csv>
+
+<p-dialog
+  header="Esporta in csv"
+  [(visible)]="displayEsporta"
+  [modal]="true"
+  [maximizable]="true"
+  [style]="{ width: '31.25rem' }"
+  [closeOnEscape]="false"
+  [closable]="false"
+  [appendTo]="'body'"
+>
+  <div
+    class="col-12 md-7 lg-5"
+    style="margin: 0 auto"
+  >
+    <div class="grid align-center vertical-container">
+      <span class="col-fixed">Tipo:</span>
+      <div class="col">
+        <p-select
+          [options]="tipi"
+          [(ngModel)]="selectedTipoEsporta"
+          placeholder="Scegli tipo"
+          optionLabel="label"
+          appendTo="body"
+          [showClear]="true"
+          [required]="true"
+        ></p-select>
+      </div>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="box"></div>
+  </div>
+  <ng-template #footer>
+    <button
+      type="button"
+      pButton
+      icon="pi pi-download"
+      (click)="onDonwloadCSVFileDialog(_aziendaSelezionata.id, selectedTipoEsporta.value, _aziendaSelezionata.codice)"
+      label="Download"
+      class="ui-button-secondary"
+    ></button>
+    <button
+      type="button"
+      pButton
+      (click)="onCloseFileDownloadDialog()"
+      label="Chiudi"
+      class="ui-button-secondary"
+    ></button>
+  </ng-template>
+</p-dialog>
+
+<!-- upload table -->
+<main class="ui-fluid grid page-container nogutter">
+  <app-upload-csv-table [refreshTable]="refreshTable"></app-upload-csv-table>
+</main>
+
+<p-toast></p-toast>

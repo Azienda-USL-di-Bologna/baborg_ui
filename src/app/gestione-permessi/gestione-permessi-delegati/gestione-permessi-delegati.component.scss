@@ -1,0 +1,35 @@
+.width7em {
+  width: 7em;
+}
+
+.width100percent {
+  width: 100%;
+}
+
+.text-align-center {
+  text-align: center;
+}
+.form-container {
+  height: 100%;
+}
+::ng-deep .dialog-delegati .p-dialog-content {
+  flex: 1;
+}
+/*
+:host  ::ng-deep  .permissions-delegates-table .p-autocomplete  {
+  display: flex;
+}
+
+
+:host  ::ng-deep  .permissions-delegates-table .p-autocomplete .p-autocomplete-input {
+  width: 100%;
+}  */
+
+/* :host ::ng-deep .permisions-delegates-table .p-autocomplete {
+  display: flex;
+}
+
+
+:host ::ng-deep .permisions-delegates-table .p-autocomplete .p-autocomplete-input {
+  width: 100%;
+} */

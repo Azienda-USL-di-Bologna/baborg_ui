@@ -1,0 +1,413 @@
+<div class="search-container">
+  <p-autoComplete
+    styleClass="search"
+    [(ngModel)]="selectedResult"
+    [suggestions]="searchResults"
+    (completeMethod)="filterTitoliNodes($event)"
+    (onSelect)="onSelectSuggestion($event)"
+    [optionLabel]="'data.object.nome'"
+    [dropdown]="true"
+    placeholder="Cerca titolo nell'albero..."
+    >
+    <ng-template
+      let-item
+      pTemplate="item"
+      >
+      <span [innerHTML]="item.label"></span>
+    </ng-template>
+  </p-autoComplete>
+</div>
+<p-tree
+  #treeTitoli
+  [value]="alberoTitoli"
+  styleClass="titoli-tree"
+  [selectionMode]="selectionMode"
+  [(selection)]="selection"
+  (onNodeSelect)="onNodeSelect($event)"
+  (onNodeUnselect)="onNodeUnselect($event)"
+  scrollHeight="flex"
+  [contextMenu]="cm"
+  (onNodeContextMenuSelect)="showContextMenu($event)"
+  [propagateSelectionUp]="false"
+  [propagateSelectionDown]="false"
+  [draggableNodes]="draggableNodes"
+  [droppableNodes]="droppableNodes"
+  [draggableScope]="draggableScope"
+  [droppableScope]="droppableScope"
+  (onNodeDrop)="onDragAndDropNode($event)"
+  [loading]="_isTreeRefreshing"
+  >
+  <ng-template
+    let-item
+    pTemplate="default"
+    >
+    <div
+      class="titolo-node"
+      (mouseenter)="onNodeMouseEnter(item)"
+      (mouseleave)="onNodeMouseLeave()"
+      >
+      <div
+        class="label-node"
+        [ngClass]="{
+          'disabled-node':
+            tipoAlbero == titolarioSharedService.tipiAlberoEnum.buildCorrente &&
+            item.data.additionalInformations.occupazione !== null
+        }"
+        pTooltip="Questo titolo è già speso come {{
+          item.data.additionalInformations.occupazione == 'DIRAMAZIONE_PRINCIPALE'
+            ? 'diramazione'
+            : item.data.additionalInformations.occupazione?.toLowerCase()
+        }}"
+        [tooltipDisabled]="
+          tipoAlbero != titolarioSharedService.tipiAlberoEnum.buildCorrente ||
+          !item.data.additionalInformations.occupazione ||
+          !_modalitaScegliTitoliPerDiramazione ||
+          !_modalitaScegliTitoloPerConvergenza
+        "
+        tooltipPosition="bottom"
+        >
+        <!-- coccarda -->
+        <i
+          class="pi pi-bookmark-fill icon-bookmark"
+          [ngClass]="getClassesDisabledNodeColoredLevel(item)"
+        ></i>
+
+        <!-- classificazione -->
+        <span
+          class="classificazione"
+          [ngClass]="getClassesDisabledNodeColoredLevel(item)"
+          >
+          [{{ item.data.object.classificazione }}]
+        </span>
+        <!-- icona già speso convergenza -->
+        @if (
+          tipoAlbero != titolarioSharedService.tipiAlberoEnum.view &&
+          item.data.additionalInformations.occupazione?.toString() == 'CONVERGENZA'
+          ) {
+          <i
+            class="pi pi-directions icon icon-occupazione"
+            [ngClass]="getClassesDisabledNodeColoredLevel(item)"
+          ></i>
+        }
+        <!-- icona già speso diramazione -->
+        @if (
+          tipoAlbero != titolarioSharedService.tipiAlberoEnum.view &&
+          item.data.additionalInformations.occupazione?.toString() == 'DIRAMAZIONE_PRINCIPALE'
+          ) {
+          <i
+            class="pi pi-code icon icon-occupazione"
+            [ngClass]="getClassesDisabledNodeColoredLevel(item)"
+          ></i>
+        }
+        <!-- icona già speso chiusura -->
+        @if (
+          tipoAlbero != titolarioSharedService.tipiAlberoEnum.view &&
+          item.data.additionalInformations.occupazione?.toString() == 'CHIUSURA'
+          ) {
+          <i
+            class="pi pi-lock icon icon-occupazione"
+            [ngClass]="getClassesDisabledNodeColoredLevel(item)"
+          ></i>
+        }
+        <!-- nome -->
+        @if (!editMode || editingNode !== item) {
+          <span
+            class="nome"
+            [ngClass]="{
+              'disabled-node':
+                tipoAlbero == titolarioSharedService.tipiAlberoEnum.buildCorrente &&
+                item.data.additionalInformations.occupazione !== null
+            }"
+            >{{ item.data.object.nome }}</span
+            >
+          } @else {
+            <input
+              #inputedit
+              [(ngModel)]="item.data.object.nome"
+              class="input"
+              (keydown.enter)="onKeyEnter()"
+              (keydown)="$event.stopPropagation()"
+              />
+            }
+          </div>
+          <!--ICONE IN LINEA-->
+          @if (!_modalitaScegliTitoloPerConvergenza && !_modalitaScegliTitoliPerDiramazione && !_faseStarting && !readOnly) {
+            <div
+              class="icons-container"
+              >
+              <!--add figlio-->
+              @if (!editMode && !readOnly && showNuovoTitoloInline && item.data.object.livello < 3) {
+                <i
+                  pTooltip="Aggiungi nuovo titolo figlio"
+                  tooltipPosition="bottom"
+                  class="pi pi-plus icon bds-icon-btn"
+                  [ngClass]="{ 'not-hovered-node-icons': hoveredNode !== item }"
+                  (click)="onClickInLineAddIcon(item)"
+                ></i>
+              }
+              <!--rinomina-->
+              @if (showRinominaInline && !editMode && !readOnly) {
+                <i
+                  pTooltip="Rinomina"
+                  tooltipPosition="bottom"
+                  class="pi pi-pencil icon edit-icon bds-icon-btn"
+                  [ngClass]="{ 'not-hovered-node-icons': hoveredNode !== item }"
+                  (click)="onClickEditIcon(item, $event)"
+                ></i>
+              }
+              <!--copia titolo-->
+              @if (!editMode && !readOnly && showCopiaTitoloInline) {
+                <i
+                  pTooltip="Copia nel titolario bozza"
+                  tooltipPosition="bottom"
+                  class="pi pi-copy icon bds-icon-btn"
+                  [ngClass]="{ 'not-hovered-node-icons': hoveredNode !== item }"
+                  (click)="onClickCopiaInlineIcon(item)"
+                ></i>
+              }
+              <!--elimina (presente solo in albero bozza)-->
+              @if (!editMode && !readOnly && showEliminaInline) {
+                <i
+                  pTooltip="Elimina"
+                  tooltipPosition="bottom"
+                  class="pi pi-trash icon bds-icon-btn"
+                  [ngClass]="{ 'not-hovered-node-icons': hoveredNode !== item }"
+                  (click)="onClickDeleteIcon($event, item)"
+                ></i>
+              }
+              <!--chiudi-->
+              @if (!editMode && showChiudiInline && !readOnly) {
+                <i
+                  pTooltip="Chiudi"
+                  tooltipPosition="bottom"
+                  class="pi pi-lock icon chiudi-icon bds-icon-btn"
+                  [ngClass]="{ 'not-hovered-node-icons': hoveredNode !== item }"
+                  (click)="onClickSingleChiudiIcon(item)"
+                ></i>
+              }
+              <!--annulla chiusura-->
+              @if (showAnnullaChiusura && !_faseStarting) {
+                <div
+                  #annullaChiusuraButton
+                  class="bottone-annulla-chiusura bds-icon-btn"
+                  (click)="onClickAnnullaChiusura($event, item)"
+                  [ngClass]="{ 'not-hovered-node-icons': hoveredNode !== item }"
+                  >
+                  Annulla chiusura
+                </div>
+              }
+              <!--conferma rinomina-->
+              @if (editMode && editingNode === item) {
+                <i
+                  pTooltip="Conferma"
+                  tooltipPosition="bottom"
+                  class="pi pi-check icon confirm-icon"
+                  (click)="onClickCheckIcon()"
+                ></i>
+              }
+            </div>
+          }
+
+          <!--convergi qui-->
+          @if (_modalitaScegliTitoloPerConvergenza && tipoAlbero == titolarioSharedService.tipiAlberoEnum.buildBozza) {
+            <div
+              #convergiQui
+              class="bottone-selezione"
+              (click)="onClickSelezionaConvergenzaSuAlberoBozza(item)"
+              >
+              Convergi qui
+            </div>
+          }
+          <!--dirama qui-->
+          @if (_modalitaScegliTitoliPerDiramazione && tipoAlbero == titolarioSharedService.tipiAlberoEnum.buildBozza) {
+            <div
+              #diramaQui
+              class="bottone-selezione"
+              (click)="onClickSelezionaDiramazioneSuAlberoBozza(item)"
+              >
+              Scegli
+              <i class="pi pi-angle-right"></i>
+            </div>
+          }
+        </div>
+      </ng-template>
+    </p-tree>
+
+    <!--Context Menu-->
+    <!--  *ngIf="!this.readOnly && !this.editMode && !this._faseStarting" -->
+    <!-- appendTo="body" -->
+    <p-contextMenu
+      #cm
+
+
+      [model]="itemsContextMenu"
+    ></p-contextMenu>
+
+    <!--Confirm-dialog-trascinamento-->
+
+    <p-confirmDialog
+      #cd5
+      [key]="confermaTrascinamentoKey"
+      acceptLabel="Confermo"
+      rejectLabel="Annulla"
+      appendTo="body"
+      >
+    </p-confirmDialog>
+
+    <!--Confirm-dialog-editnome-->
+    <p-confirmDialog
+      #cd3
+      [key]="confermaEditNomeDialogKey"
+      acceptLabel="Confermo"
+      rejectLabel="Annulla"
+      appendTo="body"
+      [style]="{ width: '22vw' }"
+      [closable]="false"
+      >
+    </p-confirmDialog>
+    <p-toast position="top-right"></p-toast>
+
+    <p-confirmpopup [key]="simpleConfirmPopupTitoliTreeKey">
+      <ng-template
+        pTemplate="content"
+        let-message
+        >
+        <div class="flex flex-column align-items-center w-full gap-3 border-bottom-1 surface-border p-3 mb-3">
+          <i
+            [class]="message.icon"
+            class="text-6xl text-primary-500"
+          ></i>
+          <p>{{ message.message }}</p>
+        </div>
+      </ng-template>
+    </p-confirmpopup>
+
+    <p-confirmpopup
+      [key]="confirmPopupSelezionaTitoloBozzaKey"
+      appentTo="body"
+      >
+      <ng-template
+        pTemplate="content"
+        let-message
+        >
+        <div class="flex flex-column align-items-center w-full gap-3 border-bottom-1 surface-border p-3 mb-3">
+          <i
+            [class]="message.icon"
+            class="text-6xl text-primary-500"
+          ></i>
+          <p>{{ message.message }}</p>
+        </div>
+      </ng-template>
+    </p-confirmpopup>
+
+    <!-- Confirm-dialog-titoli presenti in bozza
+    <p-confirmDialog
+      #cd1
+      id="cd1"
+      [key]="titoliGiaPresentiBozzaDialogKey"
+      acceptLabel="Continua"
+      rejectLabel="Annulla"
+      appendTo="body"
+      [style]="{ width: '20vw' }"
+      >
+      <p-footer class="dialog-footer-container">
+        <button
+          type="button"
+          pButton
+          icon="pi pi-check"
+          label="Continua "
+          class="buttons"
+          (click)="cd1.accept()"
+        ></button>
+        <button
+          type="button"
+          pButton
+          icon="pi pi-times "
+          label="Annulla"
+          (click)="cd1.reject()"
+          class="buttons annulla-button"
+        ></button>
+      </ng-template>
+    </p-confirmDialog> -->
+
+    <!-- Confirm-dialog-copia anche figli
+    <p-confirmDialog
+      #cd6
+      [key]="copiaAncheFigliDialogKey"
+      acceptLabel="Anche figli"
+      rejectLabel="Senza figli"
+      appendTo="body"
+      [style]="{ width: '25vw' }"
+      closable="false"
+      >
+      <p-footer class="dialog-footer-container">
+        <button
+          type="button"
+          pButton
+          icon="pi pi-check"
+          label="Anche figli"
+          class="buttons"
+          (click)="cd6.accept()"
+        ></button>
+        <button
+          type="button"
+          pButton
+          icon="pi pi-check "
+          label="Senza figli"
+          (click)="cd6.reject()"
+          class="buttons"
+        ></button>
+        <button
+          type="button"
+          pButton
+          icon="pi pi-times "
+          label="Annulla"
+          (click)="confirmationService.close()"
+          class="buttons annulla-button"
+        ></button>
+      </ng-template>
+    </p-confirmDialog> -->
+    <!-- Confirm-dialog-ripristinare titoli chiusi in copia
+    <p-confirmDialog
+      #cd8
+      id="cd1"
+      [key]="ripristinaTitoliChiusiInCopiaDialogKey"
+      acceptLabel="Ripristina"
+      rejectLabel="Non ripristinare"
+      appendTo="body"
+      [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }"
+      [style]="{ heigth: '100%', width: '50vw' }"
+      >
+      <p-footer class="dialog-footer-container">
+        <button
+          type="button"
+          pButton
+          icon="pi pi-check"
+          label="Ripristina "
+          class="buttons"
+          (click)="cd8.accept()"
+        ></button>
+        <button
+          type="button"
+          pButton
+          icon="pi pi-times "
+          label="Non ripristinare"
+          (click)="cd8.reject()"
+          class="buttons annulla-button"
+        ></button>
+      </ng-template>
+    </p-confirmDialog> -->
+    <!-- <p-confirmpopup key="copiaAncheFigliDialogKey">
+    <ng-template
+      pTemplate="content"
+      let-message
+      >
+      <div class="flex flex-column align-items-center w-full gap-3 border-bottom-1 surface-border p-3 mb-3">
+        <i
+          [class]="message.icon"
+          class="text-6xl text-primary-500"
+        ></i>
+        <p>{{ message.message }}</p>
+      </div>
+    </ng-template>
+  </p-confirmpopup> -->

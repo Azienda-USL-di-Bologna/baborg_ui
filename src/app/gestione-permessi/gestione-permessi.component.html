@@ -1,0 +1,611 @@
+<section
+  *ngIf="dataOggi"
+  #mySidenav
+  id="mySidenav"
+  class="sidenav"
+>
+  <!-- p-grid p-nogutter p-align-center vertical-container p-justify-end -->
+  <div
+    class="tree-container-gestione-permessi"
+    style="margin-left: 0.3rem; margin-right: 0.6rem"
+  >
+    <lib-structures
+      class="lib-structures"
+      [showPool]="false"
+      [filterPerAbilitazioni]="abilitazioni"
+      [azienda]="aziendaSelezionata"
+      [showCalendar]="true"
+      (selectionEmitter)="structuresSelectionEmit($event)"
+      [moduliRuoli]="_moduliRuoli"
+    >
+    </lib-structures>
+  </div>
+  <!-- <p-button
+    id="openSidenav"
+    class="pi-times"
+    type="button"
+    (click)="openCloseNavbar()"
+  >
+  </p-button> -->
+</section>
+
+<section
+  *ngIf="dataOggi"
+  #main
+  id="main"
+  class="main"
+>
+  <div class="toolbar-box">
+    <div class="p-col">
+      <p-autoComplete
+        class="p-autocomplete-ambiti-semantici"
+        [(ngModel)]="ambitoSemantico"
+        [suggestions]="filteredAmbitiSemantici"
+        optionLabel="semantica"
+        placeholder="Ambito semantico (es. Applicazione Pico)"
+        [minLength]="1"
+        [dropdown]="true"
+        emptyMessage="Nessun ambito trovato"
+        (completeMethod)="handleEvent('completeMethod', $event)"
+        (onSelect)="handleEvent('onSelect', $event)"
+        (onClear)="handleEvent('onClear', $event)"
+      >
+      </p-autoComplete>
+    </div>
+    <div
+      class="p-col"
+      style="max-width: 12.5rem; margin-left: 1em; text-align: center"
+    >
+      <p-button
+        [label]="labelCollettivi"
+        icon="pi pi-users"
+        iconPos="left"
+        [disabled]="
+          !strutturaSelezionataPerDettaglio ||
+          dataSceltaNoTime.getTime() < dataOggiNoTime.getTime() ||
+          !(selectedRows?.length > 0)
+        "
+        [pTooltip]="
+          strutturaSelezionataPerDettaglio && dataSceltaNoTime.getTime() >= dataOggiNoTime.getTime() && selectedRows?.length > 0
+            ? 'Gestione avanzata dei permessi per gli utenti selezionati'
+            : strutturaSelezionataPerDettaglio &&
+              dataSceltaNoTime.getTime() >= dataOggiNoTime.getTime() &&
+              selectedRows?.length < 1
+            ? 'Per attivare il pulsante selezionare uno o più utenti'
+            : strutturaSelezionataPerDettaglio && dataSceltaNoTime.getTime() < dataOggiNoTime.getTime()
+            ? 'Per attivare il pulsante selezionare una data di riferimento non dal passato'
+            : 'Per attivare il pulsante selezionare data di riferimento, una struttura e uno o più utenti'
+        "
+        (click)="openDialogCollettivi()"
+      >
+      </p-button>
+    </div>
+    <div
+      class="p-col"
+      style="max-width: 11.25rem; margin-left: 1em; text-align: center"
+    >
+      <p-button
+        [label]="'Delegati'"
+        icon="pi pi-users"
+        iconPos="left"
+        [pTooltip]="'Gestione delegati'"
+        [disabled]="!enablePermessiDelegatiButton || aziendaSelezionata == null"
+        (click)="enablePermessiDelegatiButton && aziendaSelezionata != null ? onOpenDialogPermessiDelegati() : null"
+      >
+      </p-button>
+    </div>
+    <div
+      class="p-col"
+      style="max-width: 11.25rem; margin-left: 1em; text-align: center"
+    >
+      <p-button
+        [label]="'Ribalta Permessi'"
+        icon="pi pi-arrow-down-right"
+        iconPos="left"
+        [pTooltip]="'Ribalta Permessi'"
+        [disabled]="aziendaSelezionata == null"
+        (click)="mostraPopupLanciaRibaltorgVisible()"
+      >
+      </p-button>
+    </div>
+  </div>
+  <div
+    *ngIf="ambitoSemantico && userPermessionsGrid && userPermessionsGrid.length > 0"
+    class="table-container"
+  >
+    <p-table
+      stripedRows
+      #dtTabellaPermessi
+      [value]="userPermessionsGrid"
+      [columns]="_cols"
+      [lazy]="false"
+      [rows]="_rows"
+      [totalRecords]="_totalRecords"
+      [scrollable]="true"
+      scrollHeight="flex"
+      responsiveLayout="scroll"
+      rowExpandMode="multiple"
+      dataKey="utenteStruttura.id"
+      [loading]="userPermessionsGridLoading"
+      selectionMode="multiple"
+      [(selection)]="selectedRows"
+    >
+      <ng-template
+        pTemplate="header"
+        let-columns
+      >
+        <tr>
+          <th style="width: 3rem; max-width: 3rem">
+            <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+          </th>
+          <th style="width: 3rem; max-width: 3rem"></th>
+          <th
+            style="width: 4.4em; max-width: 4.4em; text-align: center"
+            pTooltip="Tipo afferenza"
+            pSortableColumn="tipoAfferenzaStruttura.cod"
+            tooltipPosition="top"
+            [ngClass]="{ 'schermo-piccolo': schermoPiccolo }"
+          >
+            A
+            <p-sortIcon field="tipoAfferenzaStruttura.cod"></p-sortIcon>
+          </th>
+          <th
+            style="width: 6.7em; max-width: 6.7em; text-align: center"
+            pTooltip="Ruolo"
+            pSortableColumn="afferenzaRole.cod"
+            tooltipPosition="top"
+            [ngClass]="{ 'schermo-piccolo ruolo-piccolo': schermoPiccolo }"
+          >
+            Ruolo
+            <p-sortIcon field="afferenzaRole.cod"></p-sortIcon>
+          </th>
+          <ng-template
+            ngFor
+            let-col
+            [ngForOf]="columns"
+          >
+            <th
+              *ngIf="col.field === 'utenteStruttura.idUtente.idPersona.descrizione'"
+              [pSortableColumn]="col.field"
+              [ngStyle]="col.style"
+              [ngClass]="{ 'schermo-piccolo': schermoPiccolo }"
+            >
+              {{ col.header }}
+              <p-sortIcon [field]="col.field"></p-sortIcon>
+            </th>
+            <th
+              *ngIf="col.field !== 'utenteStruttura.idUtente.idPersona.descrizione'"
+              [ngStyle]="col.style"
+              [pSortableColumn]="col.field.concat('.checked')"
+              [pTooltip]="col.header"
+              tooltipPosition="top"
+              [ngClass]="{ 'schermo-piccolo': schermoPiccolo }"
+            >
+              {{ col.header }}
+              <p-sortIcon [field]="col.field.concat('.checked')"></p-sortIcon>
+            </th>
+          </ng-template>
+        </tr>
+      </ng-template>
+      <ng-template
+        pTemplate="body"
+        let-rowData
+        let-expanded="expanded"
+        let-columns="columns"
+      >
+        <tr
+          class="riga-tablebody"
+          [pSelectableRow]="rowData"
+        >
+          <td class="checkbox-column">
+            <p-tableCheckbox
+              [value]="rowData"
+              [pSelectableRow]="rowData"
+            ></p-tableCheckbox>
+          </td>
+          <td style="width: 3rem; max-width: 3rem; vertical-align: bottom">
+            <a
+              href="#"
+              [pRowToggler]="rowData"
+            >
+              <i
+                class="chevron-toggler"
+                [ngClass]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+              ></i>
+            </a>
+          </td>
+          <td
+            style="width: 4.4em; max-width: 4.4em; text-align: center"
+            [pTooltip]="rowData.tipoAfferenzaStruttura.desc"
+            [ngClass]="{ 'schermo-piccolo': schermoPiccolo }"
+          >
+            {{ rowData.tipoAfferenzaStruttura.cod }}
+          </td>
+          <td
+            style="width: 6.7em; max-width: 6.7em; text-align: center"
+            [pTooltip]="rowData.afferenzaRole.desc"
+            [ngClass]="{ 'schermo-piccolo': schermoPiccolo }"
+          >
+            {{ rowData.afferenzaRole.cod }}
+          </td>
+          <ng-template
+            ngFor
+            let-col
+            [ngForOf]="columns"
+            let-i="index"
+          >
+            <td
+              *ngIf="col.field === 'utenteStruttura.idUtente.idPersona.descrizione'"
+              style="width: 20vw"
+              [ngClass]="{ 'schermo-piccolo': schermoPiccolo }"
+            >
+              {{ rowData.utenteStruttura.idUtente.idPersona.descrizione }}
+            </td>
+            <td
+              *ngIf="col.field !== 'utenteStruttura.idUtente.idPersona.descrizione'"
+              [ngStyle]="col.style"
+            >
+              <input
+                type="checkbox"
+                [pTooltip]="col.header"
+                id="{{ i }}{{ rowData.utenteStruttura['idUtente']['idPersona']['cognome'] }}"
+                name="{{ i }}{{ rowData.utenteStruttura['idUtente']['idPersona']['cognome'] }}"
+                [value]="rowData.utenteStruttura.idUtente"
+                [disabled]="dataSceltaNoTime.getTime() < dataOggiNoTime.getTime()"
+                [checked]="rowData && rowData[col.field] && !!rowData[col.field].checked"
+                (change)="onChangeValuePermesso($event, col, rowData.utenteStruttura, ambitoSemantico)"
+              />
+            </td>
+          </ng-template>
+        </tr>
+      </ng-template>
+      <ng-template
+        #expandedrow
+        let-rowData
+        let-columns="columns"
+      >
+        <tr style="height: 25rem">
+          <td
+            [attr.colspan]="columns.length + 4"
+            style="height: 25rem"
+          >
+            <p-tabs value="0">
+              <p-tablist>
+                <p-tab value="0">Permessi</p-tab>
+                <p-tab value="1">Storico permessi</p-tab>
+              </p-tablist>
+              <p-tabpanels>
+                <p-tabpanel
+                  value="0"
+                  leftIcon="fa fa-user-cog"
+                >
+                  <app-table-permessi-utente
+                    [idUtente]="rowData.utenteStruttura.idUtente.id"
+                    [showHistory]="false"
+                    [ambitoSemantico]="ambitoSemantico"
+                    [data]="dataScelta"
+                  ></app-table-permessi-utente>
+                </p-tabpanel>
+                <p-tabpanel
+                  value="1"
+                  leftIcon="fa fa-history"
+                >
+                  <app-table-permessi-utente
+                    [idUtente]="rowData.utenteStruttura.idUtente.id"
+                    [showHistory]="true"
+                    [ambitoSemantico]="ambitoSemantico"
+                    [data]="dataScelta"
+                  ></app-table-permessi-utente>
+                </p-tabpanel>
+              </p-tabpanels>
+            </p-tabs>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template
+        pTemplate="emptymessage"
+        let-columns
+      >
+        <tr style="height: 100%">
+          <td
+            [attr.colspan]="columns.length"
+            style="height: 100%; text-align: center; font-weight: bold"
+          >
+            Struttura senza utenti
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <h3 *ngIf="!aziendaSelezionata">Seleziona l'azienda</h3>
+  <h3 *ngIf="aziendaSelezionata && !strutturaSelezionataPerDettaglio" class="text-xl m-8">Seleziona la struttura</h3>
+  <h3 *ngIf="aziendaSelezionata && strutturaSelezionataPerDettaglio && !utentiStruttura" class="text-xl m-8">Sta caricando gli utenti</h3>
+  <!-- <h3 *ngIf="!ambitoSemantico && strutturaSelezionataPerDettaglio">Seleziona l'ambito.</h3> -->
+</section>
+
+<p-toast></p-toast>
+<p-confirmDialog
+  header="Confirmation"
+  icon="pi pi-exclamation-triangle"
+></p-confirmDialog>
+<p-dialog
+  [header]="labelCollettivi"
+  [(visible)]="displayCollettivi"
+  [modal]="true"
+  [maximizable]="true"
+  [style]="{ minWidth: '30rem'}"
+  [closeOnEscape]="false"
+  [appendTo]="'body'"
+>
+  <div
+    class="p-grid p-justify-start box-streched vertical-container"
+    style="align-content: flex-start"
+  >
+    <div class="p-col-12 p-grid margin-b-5">
+      <div
+        class="p-col-fixed"
+        style="align-self: center"
+      >
+        Permesso:
+      </div>
+      <div class="p-col">
+        <p-select
+          *ngIf="displayCollettivi"
+          [options]="permessiAssegnabili"
+          [(ngModel)]="permessoSelezionato"
+          placeholder="Scegli..."
+          optionLabel="label"
+          appendTo="body"
+          [showClear]="true"
+          [required]="true"
+        ></p-select>
+      </div>
+    </div>
+    <div class="p-col-12 p-grid">
+      <div
+        class="p-col-fixed"
+        style="align-self: center"
+      >
+        Operazione:
+      </div>
+      <div class="p-col margin-b-5">
+        <p-radioButton
+          name="group1"
+          [value]="oggettoneOp.ADD"
+          [(ngModel)]="opCollettiva"
+          class="margin-r-5"
+        ></p-radioButton
+        >Aggiungi
+        <p-radioButton
+          name="group1"
+          [value]="oggettoneOp.REMOVE"
+          [(ngModel)]="opCollettiva"
+          class="margin-l-r-5"
+        ></p-radioButton
+        >Togli
+      </div>
+    </div>
+    <div class="dates-row">
+      <div
+        *ngIf="opCollettiva !== oggettoneOp.REMOVE"
+        class="margin-r-center"
+      >
+        <span>Dal:</span>
+      </div>
+      <div
+        *ngIf="opCollettiva !== oggettoneOp.REMOVE"
+        class="margin-l-r-center"
+      >
+        <p-datepicker
+          [showIcon]="true"
+          [showButtonBar]="true"
+          yearRange="1000:4000"
+          
+          dateFormat="dd/mm/yy"
+          [hideOnDateTimeSelect]="true"
+          [(ngModel)]="dataInizio"
+          [maxDate]="dataFine"
+          [defaultDate]="dataInizio"
+          [inputStyle]="{ width: '8.125rem' }"
+          appendTo="body"
+          placeholder="Data di inizio"
+          pTooltip="Permesso a partire dal"
+        >
+        </p-datepicker>
+      </div>
+      <div
+        class="margin-l-r-center"
+      >
+        <span>Al:</span>
+      </div>
+      <div
+        class="margin-r-center"
+      >
+        <p-datepicker
+          [showIcon]="true"
+          [showButtonBar]="true"
+          yearRange="1000:4000"
+          
+          dateFormat="dd/mm/yy"
+          [hideOnDateTimeSelect]="true"
+          [(ngModel)]="dataFine"
+          [disabled]="false"
+          [minDate]="dataScelta"
+          [inputStyle]="{ width: '8.125rem' }"
+          appendTo="body"
+          placeholder="Data di fine"
+          pTooltip="Permesso fino al"
+        >
+        </p-datepicker>
+      </div>
+    </div>
+  </div>
+  <ng-template #footer>
+    <div class="ui-dialog-buttonpane ui-helper-clearfix editing-footer">
+      <button
+        pButton
+        icon="pi pi-check"
+        label="Conferma"
+        [disabled]="!permessoSelezionato || (opCollettiva !== oggettoneOp.ADD && !dataFine)"
+        (click)="assegnaPermessiCollettivi(opCollettiva)"
+        pTooltip="Conferma per tutti gli utenti selezionati"
+        style="width: 7.188rem"
+      ></button>
+      <button
+        pButton
+        icon="pi pi-times"
+        label="Annulla"
+        pTooltip="Annulla"
+        (click)="displayCollettivi = false"
+        style="width: 7.188rem"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  header="Conflitto assegnazione permessi"
+  [(visible)]="displayConflitti"
+  [modal]="true"
+  [maximizable]="true"
+  [style]="{ width: '55vw', minWidth: '29.563rem' }"
+  [closeOnEscape]="false"
+  [appendTo]="'body'"
+>
+  <div
+    class="p-grid p-justify-start box-streched vertical-container"
+    style="align-content: flex-start"
+  >
+    <div class="p-col-12">
+      <p>Non è possibile aggiungere il permesso. Risulta già presente per i seguenti utenti:</p>
+    </div>
+    <div
+      class="p-col-3"
+      style="font-weight: bold"
+    >
+      Utenti
+    </div>
+    <div
+      class="p-col-2"
+      style="font-weight: bold"
+    >
+      Data inizio trovata
+    </div>
+    <div
+      class="p-col-2"
+      style="font-weight: bold"
+    >
+      Data fine trovata
+    </div>
+    <div
+      class="p-col-2"
+      style="font-weight: bold; color: grey"
+    >
+      Assegna nuovo permesso dal
+    </div>
+    <div
+      class="p-col-3"
+      style="font-weight: bold; color: grey"
+    >
+      Assegna nuovo permesso fino al
+    </div>
+    <div class="p-col">
+      <p-scrollPanel [style]="{ width: '100%', height: 'auto' }">
+        <div
+          *ngFor="let conflitto of conflittiPermessi; let i = index"
+          class="p-grid p-justify-start p-align-center"
+          [ngClass]="{ 'backgound-even-row': i % 2 === 0 }"
+        >
+          <span class="p-col-3">{{ conflitto.utenteDescrizione }}</span>
+          <span class="p-col-2">{{ conflitto.dataPermessoTrovatoString }}</span>
+          <span class="p-col-2">{{ conflitto.dataFinePermessoTrovatoString }}</span>
+          <span
+            class="p-col-2"
+            style="color: grey"
+            *ngIf="!conflitto.isOpCollettiva"
+            >{{ dataScelta | date : "dd/MM/yyyy" }}</span
+          >
+          <span
+            class="p-col-2"
+            style="color: grey"
+            *ngIf="conflitto.isOpCollettiva"
+            >{{ dataInizio | date : "dd/MM/yyyy" }}</span
+          >
+          <span
+            class="p-col-3"
+            *ngIf="
+              conflitto.dataPermessoTrovatoDate?.getTime() >
+                (conflitto.isOpCollettiva ? dataInizio?.getTime() : dataScelta?.getTime());
+              else elseBlock
+            "
+          >
+            <p-datepicker
+              [showIcon]="true"
+              [showButtonBar]="true"
+              yearRange="1000:4000"
+              
+              dateFormat="dd/mm/yy"
+              [hideOnDateTimeSelect]="true"
+              [disabled]="false"
+              [minDate]="conflitto.isOpCollettiva ? dataInizio : dataScelta"
+              [maxDate]="conflitto.dataPermessoTrovatoDate"
+              [(ngModel)]="conflitto.dataFinePermessoAssegnataDate"
+              [readonlyInput]="true"
+              appendTo="body"
+              placeholder="Data di fine assegnato"
+              [inputStyle]="{ width: '66%' }"
+              (onSelect)="handleSelectDataAssegnataConflittoPermessi($event)"
+              (onClose)="handleSelectDataAssegnataConflittoPermessi($event)"
+              pTooltip="Permesso assegnato fino al"
+            >
+            </p-datepicker>
+          </span>
+          <ng-template #elseBlock>
+            <span class="p-col-3">Non selezionabile</span>
+          </ng-template>
+        </div>
+      </p-scrollPanel>
+    </div>
+  </div>
+  <ng-template #footer>
+    <div class="ui-dialog-buttonpane ui-helper-clearfix editing-footer">
+      <button
+        pButton
+        label="Salva"
+        [pTooltip]="isDataFineAssegnataConflittiPermessi ? 'Salva' : 'Devi assegnare la data fine permesso per poter salvare'"
+        [disabled]="!isDataFineAssegnataConflittiPermessi"
+        (click)="handleConflittoAssegnazionePermesso()"
+        style="width: 6.25rem"
+      ></button>
+      <button
+        pButton
+        label="Chiudi"
+        pTooltip="Chiudi"
+        (click)="handleCloseConflittoAssegnazionePermessi()"
+        style="width: 6.25rem"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<app-gestione-permessi-delegati
+  [openDialogPermisionsDelegatesDialog]="openDialogPermisionsDelegates"
+  [utenteConnessoUtilities]="utenteConnesso"
+  [isJustResponsabile]="isJustResponsabile"
+  [aziendaSelezionata]="aziendaSelezionata"
+  (closePermisionsDelegatesDialog)="selectionEmit($event)"
+>
+  <!-- [dataDiRiferimento]="dataScelta"
+    [strutturaSelezionata]="strutturaSelezionataPerDettaglio"-->
+</app-gestione-permessi-delegati>
+
+<dialog-lancio-ribaltoni
+  [azienda]="aziendaSelezionata"
+  [ribaltaArgo]="ribaltaArgo"
+  [lancioFast]="ribaltaFast"
+  [ribaltaInternauta]="ribaltaInternauta"
+  [popupLanciaRibaltorgVisible]="popupLanciaRibaltorgVisible"
+  [utente]="utente"
+  (closeDialogLancioRibaltoni)="popupLanciaRibaltorgVisible = false"
+>
+</dialog-lancio-ribaltoni>

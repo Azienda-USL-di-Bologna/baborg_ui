@@ -1,0 +1,45 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: auto;
+  margin-top: 0.6rem;
+}
+
+.note-container {
+  margin-right: 1rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.label-note {
+  display: flex;
+  align-self: flex-start;
+}
+
+.button-lancia-ribaltone {
+  align-self: flex-end;
+  margin-top: 1.8rem;
+  margin-right: 1rem;
+}
+
+.common-fields-container {
+  margin-right: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+::ng-deep .dialog-lancio-ribaltone {
+  .p-dialog-content {
+    overflow-y: hidden;
+    display: flex;
+    flex-direction: column;
+
+    p-tabs {
+      flex: 1 1 0;
+
+      p-tabpanels {
+        overflow-y: scroll;
+      }
+    }
+  }
+}

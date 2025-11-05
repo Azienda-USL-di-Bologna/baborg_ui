@@ -1,0 +1,316 @@
+<p-toast
+  key="toast1"
+  [style]="{ marginTop: '5rem' }"
+></p-toast>
+<div class="p-grid">
+  <h3 class="p-col-12 title">
+    <span class="title-label">Gestori della Pec:</span>
+    <span class="title-pec">{{ _pec?.descrizione }} - {{ _pec?.indirizzo }}</span>
+  </h3>
+  <div class="p-col-12 container-buttons">
+    <app-combo-aziende
+      [azienda]="_aziendaIniziale"
+      [readonly]="true"
+      [idAziendeSceglibili]="_idAziendeSceglibili"
+      [enabled]="_comboAziendaEnabled"
+      (aziendaChange)="comboAziendaChange($event)"
+    >
+    </app-combo-aziende>
+    <button
+      pButton
+      icon="pi pi-plus"
+      (click)="editPermission(null)"
+      label="Aggiungi"
+      pTooltip="Aggiungi un nuovo gestore"
+      class="add-button"
+    ></button>
+  </div>
+  <p-table stripedRows
+    #dtGestoriPec
+    [columns]="_cols"
+    [lazy]="false"
+    class="p-col-12"
+    [value]="gestoriPerTabella"
+  >
+    <!-- Questo serve FORSE per far si che header e body rimangano allineati -->
+    <ng-template
+      pTemplate="colgroup"
+      let-columns
+    >
+      <colgroup>
+        <col
+          *ngFor="let col of columns"
+          [style.width]="col.style?.width"
+        />
+        <col [style.width]="'3.5rem'" />
+      </colgroup>
+    </ng-template>
+    <!--TEMPLATE PER HEADERS-->
+    <ng-template
+      pTemplate="header"
+      let-columns
+    >
+      <tr>
+        <th
+          *ngFor="let col of columns"
+          [style.width]="col.style?.width"
+        >
+          {{ col.header }}
+        </th>
+        <th [style.width]="'3rem'"></th>
+      </tr>
+    </ng-template>
+
+    <!--TEMPLATE PER BODY-->
+    <ng-template
+      pTemplate="body"
+      let-rowData
+      let-columns="columns"
+    >
+      <tr [pSelectableRow]="rowData">
+        <td
+          *ngFor="let col of columns"
+          [style.width]="col.style?.width"
+        >
+          <div [ngSwitch]="col.field">
+            <div *ngSwitchCase="'permessi'">
+              {{ buildPermessi(rowData) }}
+            </div>
+            <div *ngSwitchCase="'attivo_dal'">
+              {{ buildDateFieldsTable(rowData, "attivo_dal") | date: "dd/MM/yyyy" }}
+            </div>
+            <div *ngSwitchCase="'attivo_al'">
+              {{ buildDateFieldsTable(rowData, "attivo_al") | date: "dd/MM/yyyy" }}
+            </div>
+            <span *ngSwitchDefault>
+              {{ rowData[col.field] }}
+            </span>
+          </div>
+        </td>
+        <td [style.width]="'3rem'">
+          <button
+            pButton
+            type="button"
+            icon="pi pi-trash"
+            (click)="eliminaPermesso(rowData)"
+            pTooltip="Elimina"
+            class="bds-button"
+          ></button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template
+      pTemplate="emptymessage"
+      let-columns
+    >
+      <tr>
+        <td
+          [attr.colspan]="columns?.length + 2"
+          style="text-align: center"
+        >
+          Attualmente questa Pec non ha gestori per l'azienda selezionata
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <p-dialog
+    appendTo="body"
+    styleClass="aggiunta-modifica-gestore-dialog"
+    showEffect="fade"
+    [modal]="true"
+    [(visible)]="dialogVisible"
+    [closable]="false"
+    header="Aggiunta/Modifica"
+    [style]="{ width: '80rem' }"
+  >
+    <p-toast key="message1" />
+    <div
+      *ngIf="valueEditDialog"
+      class="p-grid ui-fluid add-fields-dialog-container"
+    >
+      <div class="p-col-5 box-utente">
+        <label for="persona">Utente*</label>
+        <p-autoComplete
+          #combo
+          id="persona"
+          [suggestions]="suggestionsPersone"
+          (completeMethod)="completeMethodPersona($event)"
+          optionLabel="campoCustom"
+          [(ngModel)]="valueEditDialog.idUtente"
+          [dropdown]="true"
+          appendTo="body"
+          placeholder="Seleziona un utente"
+          [disabled]="dialogMode == 'edit'"
+        >
+        </p-autoComplete>
+      </div>
+      <div class="p-col-2 box-permesso">
+        <label for="permesso">Permesso*</label>
+        <p-autoComplete
+          [(ngModel)]="valueEditDialog.permesso"
+          [suggestions]="listaPermessi"
+          [minLength]="1"
+          [size]="'small'"
+          (completeMethod)="filterPermessi($event)"
+          [dropdown]="true"
+          appendTo="body"
+          [disabled]="dialogMode == 'edit'"
+        >
+          <ng-template
+            let-permesso
+            pTemplate="item"
+          >
+            <div class="ui-helper-clearfix">
+              <div>{{ permesso }}</div>
+            </div>
+          </ng-template>
+        </p-autoComplete>
+      </div>
+      <div class="p-col-2 box-data">
+        <label for="data_inizio">Data inizio*</label>
+        <p-datepicker
+          #calInizio
+          [(ngModel)]="valueEditDialog.dataInizio"
+          [showIcon]="true"
+          appendTo="body"
+          
+          [minDate]="today"
+          [maxDate]="maxDataInizio"
+          dateFormat="dd/mm/yy"
+          [readonlyInput]="false"
+          (onSelect)="onSelectDataInizio($event)"
+          [disabled]="dialogMode == 'edit'"
+        >
+        </p-datepicker>
+      </div>
+      <div class="p-col-2 box-data">
+        <label for="data_fine">Data fine</label>
+        <p-datepicker
+          #calFine
+          [(ngModel)]="valueEditDialog.dataFine"
+          [showIcon]="true"
+          appendTo="body"
+          
+          [minDate]="minDataFine"
+          dateFormat="dd/mm/yy"
+          [readonlyInput]="false"
+          (onSelect)="onSelectDataFine($event)"
+          [disabled]="minDataFine < valueEditDialog.dataFine"
+        >
+          <ng-template #footer class="p-grid p-justify-center">
+            <button
+              type="button"
+              pButton
+              (click)="valueEditDialog.dataFine = null; calFine.overlayVisible = false"
+              label="Svuota"
+            ></button>
+          </ng-template>
+        </p-datepicker>
+      </div>
+      <div
+        *ngIf="dialogMode == 'add'"
+        class="p-col-1 box-bottone-add"
+      >
+        <button
+          pButton
+          type=" button"
+          icon="pi pi-plus"
+          (click)="addGestore(valueEditDialog)"
+          pTooltip="Aggiungi"
+          class="bds-button"
+        ></button>
+      </div>
+    </div>
+    <p-table stripedRows
+      #tableInserisciGestori
+      *ngIf="dialogMode == 'add' && valueTableDialog.length > 0"
+      [value]="valueTableDialog"
+      [scrollable]="false"
+      scrollHeight="20vh"
+      [style]="{ 'margin-bottom': '1.563rem' }"
+    >
+      <ng-template pTemplate="colgroup">
+        <colgroup>
+          <col [style.width]="'18.75rem'" />
+          <col />
+          <col />
+          <col />
+          <col [style.width]="'3rem'" />
+        </colgroup>
+      </ng-template>
+      <ng-template pTemplate="header">
+        <tr>
+          <th [style.width]="'18.75rem'">Utente</th>
+          <th>Permesso</th>
+          <th>Data inizio</th>
+          <th>Data fine</th>
+          <th [style.width]="'3.125rem'"></th>
+        </tr>
+      </ng-template>
+      <ng-template
+        pTemplate="body"
+        let-rowData
+      >
+        <tr [style.line-height]="'3rem !important'">
+          <td [style.width]="'18.75rem'">
+            {{ rowData.idUtente.campoCustom }}
+          </td>
+          <td>
+            {{ rowData.permesso }}
+          </td>
+          <td>
+            {{ rowData.dataInizio | date: "dd/MM/yyyy" }}
+          </td>
+          <td>
+            {{ rowData.dataFine | date: "dd/MM/yyyy" }}
+          </td>
+          <td
+            [style.width]="'3.125rem'"
+            style="padding: 0.25em 0.5em"
+          >
+            <button
+              pButton
+              type="button"
+              icon="pi pi-trash"
+              (click)="eliminaGestore(rowData)"
+              pTooltip="Elimina"
+              class="bds-button"
+            ></button>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    <ng-template #footer>
+      <div class="ui-dialog-buttonpane ui-helper-clearfix editing-footer">
+        <button
+          type="button"
+          pButton
+          icon="pi pi-check"
+          (click)="savePermission()"
+          label="Salva"
+          [disabled]="!enabledSaveDialog(dialogMode)"
+        ></button>
+        <button
+          type="button"
+          pButton
+          icon="pi pi-times"
+          (click)="closeDialog()"
+          label="Chiudi"
+        ></button>
+      </div>
+    </ng-template>
+  </p-dialog>
+</div>
+
+<p-confirmDialog
+  #cd
+  appendTo="body"
+  header="Conferma"
+  icon="pi pi-exclamation-triangle"
+  acceptLabel="Sì"
+  rejectLabel="No"
+  key="gestori"
+>
+</p-confirmDialog>

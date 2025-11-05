@@ -1,0 +1,51 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: auto;
+}
+
+.switch-container {
+  margin-right: 1rem;
+  padding-bottom: 1.3rem;
+  padding-top: 0.7rem;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+
+  border-bottom: 0.2rem solid #e2e8f0;
+  background-color: #ffffff;
+  position: sticky;
+  top: 0;
+
+  z-index: 1;
+  //box-shadow: 0 4px 6px -4px rgba(0, 0, 0, 0.2);
+}
+
+.label-attiva {
+  display: flex;
+  align-self: center;
+}
+
+//questo fa comparire il toggleSwitch centrato con l'etichetta
+::ng-deep .p-toggleswitch.p-component {
+  display: flex;
+
+  .p-toggleswitch-input {
+    align-self: center;
+  }
+}
+.common-fields-container {
+  margin-right: 1rem;
+}
+.buttons-container {
+  display: flex;
+  flex-direction: row;
+  margin-top: 1rem;
+  justify-content: flex-end;
+  margin-right: 1rem;
+  .button-salva {
+    margin-left: 1rem;
+  }
+}

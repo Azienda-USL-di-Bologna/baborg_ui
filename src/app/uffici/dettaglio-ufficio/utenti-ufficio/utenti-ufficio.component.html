@@ -1,0 +1,120 @@
+<p-toast
+  position="top-right"
+  key="t-utenti-uficio"
+></p-toast>
+<p-fieldset
+  legend="Lista Utenti"
+  class="utenti-ufficio-container"
+  >
+  <!-- <div class="utenti-ufficio-container"> -->
+  <div class="search-utenti">
+    <lib-users-autocomplete
+      class="autocomplete-utenti"
+      [utenteIniziale]="utenteSelezionatoCombo"
+      [additionalFilters]="additionalFilterComboUtenti"
+      [azienda]="aziendaSelezionata"
+      placeholder="Cerca un utente per aggiungerlo al pool.."
+      (utenteStrutturaSelezionatoEmit)="aggiungiUtente($event)"
+      [dataOrganigrammaMode]="dataOrganigrammaMode"
+      >
+    </lib-users-autocomplete>
+  </div>
+
+  <div class="table-utenti">
+    <p-table
+      stripedRows
+      #dt
+      [value]="utentiUfficio"
+      [columns]="cols"
+      [metaKeySelection]="true"
+      [lazy]="true"
+      (onLazyLoad)="handleEvent('onLazyLoad', $event)"
+      [paginator]="false"
+      [totalRecords]="totalRecords"
+      [loading]="loadingUsers"
+      [scrollable]="true"
+      scrollHeight="flex"
+      dataKey="id"
+      >
+      <ng-template
+        pTemplate="header"
+        let-columns
+        >
+        <tr>
+          @for (col of columns; track col) {
+            <th
+              [ngClass]="col.class"
+              >
+              @if (col.filterMatchMode) {
+                <div
+                  [pSortableColumn]="col.field"
+                  >
+                  {{ col.header }}
+                  <p-sortIcon [field]="col.field"></p-sortIcon>
+                </div>
+              }
+              @if (!col.filterMatchMode) {
+                <div>
+                  {{ col.header }}
+                </div>
+              }
+            </th>
+          }
+          <th style="max-width: 1.875rem"></th>
+        </tr>
+        <tr>
+          @for (col of columns; track col) {
+            <th
+              [ngClass]="col.class"
+              >
+              @if (!col.filterMatchMode) {
+                <input
+                  pInputText
+                  attr.aria-label="Colonnna {{ col.header }}, Cella filtro"
+                  type="text"
+                  [disabled]="true"
+                  #filterInputText
+                  />
+              }
+              @if (col.filterMatchMode) {
+                <input
+                  pInputText
+                  attr.aria-label="Colonnna {{ col.header }}, Cella filtro"
+                  type="text"
+                  (input)="dt.filter($event.target['value'].trim(), col.field, col.filterMatchMode)"
+                  [value]="dt.filters[col.field] ? dt.filters[col.field]['value'] : ''"
+                  style="width: 100%"
+                  #filterInputText
+                  />
+              }
+            </th>
+          }
+          <th style="max-width: 1.875rem"></th>
+        </tr>
+      </ng-template>
+      <ng-template
+        pTemplate="body"
+        let-rowData
+        let-utenteUfficio
+        let-rowIndex="rowIndex"
+        >
+        <tr class="row-class">
+          <td class="column-class-cognome">{{ utenteUfficio.idUtente.idPersona.cognome }}</td>
+          <td class="column-class-nome">{{ utenteUfficio.idUtente.idPersona.nome }}</td>
+          <td class="column-class-cf">{{ utenteUfficio.idUtente.idPersona.codiceFiscale }}</td>
+          <td class="column-class-struttura">{{ utenteUfficio.idStrutturaVeicolante?.nome }}</td>
+          <!-- <td class="column-class" ></td> -->
+          <td class="column-class delete-column">
+            <span
+              pTooltip="Elimina utente"
+              (click)="rimuoviUtente(utenteUfficio)"
+              class="material-icons-outlined icona"
+              >delete</span
+              >
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </p-fieldset>
+<!-- </div> -->

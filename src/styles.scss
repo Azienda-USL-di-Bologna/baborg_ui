@@ -1,0 +1,63 @@
+@use "../node_modules/@bds/common-components/assets/bds-styles/material-icons.scss" as *;
+@use "../node_modules/@bds/common-components/assets/bds-styles/custom-classes.scss" as *;
+@use "../node_modules/@bds/common-components/assets/bds-styles/basic.scss" as *;
+@use "../node_modules/@bds/common-components/assets/bds-styles/primeng-customization.scss" as *;
+
+@use "tailwindcss" as *;
+@use "primeicons/primeicons.css" as primeicons;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+@plugin "tailwindcss-primeui";
+
+@layer base, components, primeng, utilities;
+
+// Bug fixing a primeng, dovrebbe non essere necessario con le prssime versioni
+// Vedi -> https://github.com/primefaces/primeng/issues/17229
+.p-datatable-scrollable .p-datatable-frozen-column {
+  position: sticky;
+  background: var(--p-datatable-header-cell-background);
+}
+
+textarea,
+textarea:active,
+textarea:focus-visible {
+  border: 1px solid var(--p-inputtext-border-color);
+  padding: 0.5rem;
+  outline-offset: 1px;
+}
+
+p-paginator {
+  p-select {
+    width: initial !important;
+  }
+}
+
+.p-tree {
+  height: 100%;
+}
+
+p-panel {
+  height: 100%;
+
+  &.p-panel {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    .p-panel-header {}
+
+    .p-panel-content-container {
+      height: 100%;
+      flex: 1 1 0;
+      overflow-y: auto;
+
+      .p-panel-content {
+        //height: 100%;
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+.log-box {
+  width: 34.375rem;
+  height: 25rem;
+  overflow: auto;
+}
+.header-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+.colon-button {
+  width: 3.438rem;
+  text-align: center;
+}
+.box {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  flex: 1 1 0;
+  height: 100%;
+}
+/* ::ng-deep .box .p-datatable-caption.p-widget-header.ng-star-inserted {
+    //text-align: right;
+} */
+/* :host ::ng-deep .p-datatable .p-datatable-thead > tr > th {
+    position: -webkit-sticky;
+    position: sticky;
+    top: ;
+}
+
+@media screen and (max-width: 64em) {
+    :host ::ng-deep .p-datatable .p-datatable-thead > tr > th {
+        top: ;
+    }
+} */

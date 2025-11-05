@@ -1,0 +1,134 @@
+<p-splitter
+  styleClass="splitter-titolo"
+  [panelSizes]="[50, 50]"
+  [minSizes]="[20, 20]"
+  [gutterSize]="4"
+  >
+  <ng-template pTemplate>
+    <div class="naviga-versione">
+      <div class="header-naviga-versione">
+        <div class="seleziona-versione">
+          <label for="autocomplete-versione-titolario">Versione</label>
+          <p-autoComplete
+            id="autocomplete-versione-titolario"
+            [(ngModel)]="versioneSelezionata"
+            [showEmptyMessage]="true"
+            emptyMessage="Nessuna versione trovata"
+            [suggestions]="filteredVersioniAzienda"
+            (completeMethod)="filterVersioniAzienda($event)"
+            (onSelect)="onSelectVersion($event)"
+            appendTo="body"
+            optionLabel="descrizioneVisualizzazione"
+            [dropdown]="true"
+            >
+          </p-autoComplete>
+        </div>
+        <div class="icons-container">
+          <div
+            class="icon-container"
+            (click)="infoNoteVisibili = true"
+            >
+            <i class="pi pi-file-edit download-icon"></i>
+            <span class="span-csv">Info e Note</span>
+          </div>
+          <div
+            (click)="donwloadCSVFileDialog()"
+            class="icon-container"
+            >
+            <i class="pi pi-download download-icon"></i>
+            <span class="span-csv">Scarica CSV</span>
+          </div>
+        </div>
+      </div>
+      @if (versioneSelezionata) {
+        <titoli-tree
+          #mi
+          [tipoAlbero]="sharedService.tipiAlberoEnum.view"
+          [idAzienda]="idAzienda"
+          [selectedVersione]="versioneSelezionata"
+          (titoloSelezionatoEmit)="selectedTitoloReceived($event)"
+          [readOnly]="readonly"
+          [alwaysReadOnly]="readonly"
+        ></titoli-tree>
+      }
+    </div>
+  </ng-template>
+  <ng-template pTemplate>
+    <div class="dettaglio-titolo">
+      <!-- dettaglio titolo -->
+      @if (selectedTitolo != null) {
+        <dettaglio-titolo
+          tipoDettaglio="view"
+          [idSelectedAzienda]="idAzienda"
+          [selectedVersione]="versioneSelezionata"
+          [selectedTitolo]="selectedTitolo"
+          [readOnly]="readonly"
+          [alwaysReadOnly]="readonly"
+        ></dettaglio-titolo>
+      }
+      @if (selectedTitolo == null) {
+        <div
+          class="placeholder"
+          >
+          <label>Selezionare un titolo sull'albero per visualizzarne i dettagli</label>
+        </div>
+      }
+    </div>
+  </ng-template>
+</p-splitter>
+
+<p-dialog
+  #dialog
+  appendTo="body"
+  showEffect="fade"
+  [modal]="true"
+  header="Note e Info Versione"
+  [closable]="false"
+  [(visible)]="infoNoteVisibili"
+  >
+  <div class="ui-g ui-fluid dialog-content">
+    <!-- [azienda]="{id: 2}" -->
+    <p>
+      La versione è stata attivata dal <label>{{ versioneSelezionata?.dataInizio | date : "dd/MM/yyyy" }}</label>
+      @if (versioneSelezionata?.dataFine) {
+        <span>
+          al <label>{{ versioneSelezionata.dataFine | date : "dd/MM/yyyy" }}</label>
+        </span>
+      }
+    </p>
+
+    <label>Note</label>
+    @if (versioneSelezionata) {
+      <textarea
+        label="Note sulla versione"
+        rows="3"
+        pInputTextarea
+        [(ngModel)]="versioneSelezionata.note"
+        class="text-area"
+        placeholder="Aggiungi delle note.."
+        style="width: 100%"
+        [disabled]="readonly"
+      ></textarea>
+    }
+  </div>
+  <ng-template #footer>
+    <div class="ui-dialog-buttonpane ui-helper-clearfix editing-footer">
+      @if (!readonly) {
+        <button
+          type="button"
+          pButton
+          icon="pi pi-check"
+          (click)="salvaNote($event, versioneSelezionata.note)"
+          label="Salva"
+        ></button>
+      }
+      <button
+        type="button"
+        pButton
+        icon="pi pi-times"
+        (click)="annullaNote($event); infoNoteVisibili = false"
+        label="Annulla"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

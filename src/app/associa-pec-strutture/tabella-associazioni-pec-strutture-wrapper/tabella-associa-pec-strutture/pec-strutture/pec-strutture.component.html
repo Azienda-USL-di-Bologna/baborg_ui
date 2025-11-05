@@ -1,0 +1,189 @@
+<div class="p-grid">
+  <h3 class="p-col-12 title">
+    <span class="title-label">Associazioni della Pec:</span
+      ><span class="title-pec">{{ _pec?.descrizione }} - {{ _pec?.indirizzo }}</span>
+    </h3>
+    @if (!onlyReadMode) {
+      <div
+        class="p-col-12 up-buttons"
+        >
+        <button
+          pButton
+          icon="pi pi-plus"
+          (click)="editPermission(null)"
+          label="Aggiungi"
+          pTooltip="Associa una nuova struttura alla Pec"
+          class="bds-button"
+        ></button>
+        <button
+          pButton
+          icon="pi pi-save"
+          (click)="salvaTutto()"
+          label="Salva"
+          pTooltip="Salva tutto quello che vedi"
+          class="bds-button"
+        ></button>
+      </div>
+    }
+    <p-table stripedRows
+      #dtAssociazioni
+      [columns]="_cols"
+      [value]="elencoStruttureDellaPec"
+      [lazy]="true"
+      class="p-col-12"
+      [scrollable]="false"
+      scrollHeight="26.875rem"
+      >
+      <!--TEMPLATE PER HEADERS-->
+      <ng-template
+        pTemplate="header"
+        let-columns
+        >
+        <tr>
+          @for (col of columns; track col) {
+            <th
+              [style.width]="col.style?.width"
+              >
+              {{ col.header }}
+            </th>
+          }
+          @if (!onlyReadMode) {
+            <th
+              [style.width]="'3.125rem'"
+            ></th>
+          }
+        </tr>
+      </ng-template>
+
+      <!--TEMPLATE PER BODY-->
+      <ng-template
+        pTemplate="body"
+        let-rowData
+        let-columns="columns"
+        >
+        <tr [pSelectableRow]="rowData">
+          @for (col of columns; track col) {
+            <td
+              [style.width]="col.style?.width"
+              [style.textAlign]="col.style?.textAlign"
+              >
+              @if (col.field !== 'permessi.principale' && col.field !== 'permessi.propaga_soggetto') {
+                <div>
+                  {{ rowData[col.field] }}
+                </div>
+              }
+              @if (col.field === 'permessi.principale') {
+                <div>
+                  <p-checkbox
+                    [ngModel]="buildPermessiPrincipale(rowData)"
+                    [binary]="true"
+                    [disabled]="onlyReadMode"
+                    (onChange)="togglePrincipale($event, rowData)"
+                  ></p-checkbox>
+                </div>
+              }
+              @if (col.field === 'permessi.propaga_soggetto') {
+                <div
+                  pEditableColumn
+                  >
+                  <p-checkbox
+                    [ngModel]="buildPermessiPropagaSoggetto(rowData)"
+                    [binary]="true"
+                    [disabled]="onlyReadMode"
+                    (onChange)="togglePropagazione($event, rowData)"
+                  ></p-checkbox>
+                </div>
+              }
+            </td>
+          }
+          @if (!onlyReadMode) {
+            <td
+              [style.width]="'3.125rem'"
+              >
+              <button
+                pButton
+                type="button"
+                icon="pi pi-trash"
+                (click)="eliminaPermesso(rowData)"
+                pTooltip="Elimina"
+                class="bds-button"
+              ></button>
+            </td>
+          }
+        </tr>
+      </ng-template>
+    </p-table>
+
+    <p-dialog
+      #dialog
+      appendTo="body"
+      showEffect="fade"
+      [modal]="true"
+      [(visible)]="editingVisibile"
+      styleClass="pec-strutture-dialog"
+      >
+      <div class="ui-g ui-fluid dialog-content">
+        <!-- [azienda]="{id: 2}" -->
+        <app-albero-strutture
+          [alreadyChecked]="alreadyChecked"
+          searchType="strutture"
+          selectionType="checkbox"
+          class="albero-strutture"
+          >
+        </app-albero-strutture>
+      </div>
+      <ng-template #footer>
+        <div class="ui-dialog-buttonpane ui-helper-clearfix editing-footer">
+          <button
+            type="button"
+            pButton
+            icon="pi pi-check"
+            (click)="struttureSelectate()"
+            label="Scegli"
+          ></button>
+          <button
+            type="button"
+            pButton
+            icon="pi pi-times"
+            (click)="editingVisibile = false"
+            label="Chiudi"
+          ></button>
+        </div>
+      </ng-template>
+    </p-dialog>
+  </div>
+
+  <p-confirmDialog
+    header="Conferma"
+    icon="pi pi-exclamation-triangle"
+    acceptLabel="Sì"
+    rejectLabel="No"
+    #cd
+    >
+  </p-confirmDialog>
+
+  <!--
+  <p-dialog #dialog
+    appendTo="body"
+    [responsive]="true"
+    showEffect="fade"
+    [modal]="true"
+    [width]="700"
+    [(visible)]="dialog.visible">
+
+    <ng-template #atemplate let-entity="entity" let-mode="mode">
+      <div *ngIf="entity" class="ui-g ui-fluid">
+        <app-albero-strutture
+          [azienda]="{id: 2}"
+          searchType="strutture"
+          selectionType="checkbox">
+        </app-albero-strutture>
+      </div>
+    </ng-template>
+    <ng-template #footer>
+      <div class="ui-dialog-buttonpane ui-helper-clearfix editing-footer">
+        <button type="button" pButton icon="pi pi-check"  label="Applica"></button>
+        <button type="button" pButton icon="pi pi-times" (click)="editComponent.cancel()" label="Chiudi"></button>
+      </div>
+    </ng-template>
+  </p-dialog> -->

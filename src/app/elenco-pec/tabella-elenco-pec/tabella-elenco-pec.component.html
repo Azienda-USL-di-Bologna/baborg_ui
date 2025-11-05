@@ -1,0 +1,709 @@
+<div
+  *ngIf="_hoPermessiPerQuestoComponenente"
+  class="container-tabella-elenco-pec flex-father"
+>
+  <!-- <h3 class="title">Anagrafe delle Pec aziendali</h3> -->
+  <div class="box-bottoni-up">
+    <div class="left-side-buttons-container">
+      <button
+        pButton
+        pTooltip="Apri Anagrafe delle PEC"
+        class="bds-button"
+        style="align-self: 'flex-end'"
+        routerLink="/associa-pec-strutture"
+        routerLinkActive="active"
+      >
+        <i class="pi pi-chevron-left"></i>Indietro
+      </button>
+    </div>
+    <div class="right-side-buttons-container">
+      <div class="up-buttons flex">
+        <span *ngIf="exportCsvInProgress">
+          <p-progressSpinner
+            [style]="{ width: '2em', height: '2em', marginRight: '0.438rem' }"
+            strokeWidth="8"
+            fill="#FFFFFF"
+            animationDuration=".5s"
+          >
+          </p-progressSpinner>
+        </span>
+        <span>
+          <button
+            pButton
+            icon="pi pi-download"
+            (click)="exportToCsv(dtElencoPec)"
+            label="Esporta CSV"
+            pTooltip="Esporta in CSV tutta l'anagrafica pec, eventualmente rispettando il filtro applicato"
+            class="bds-button"
+          ></button>
+        </span>
+      </div>
+      <div class="up-buttons">
+        <button
+          pButton
+          icon="pi pi-plus"
+          (click)="startEditRow(null, 'INSERT')"
+          label="Aggiungi"
+          pTooltip="Aggiungi una nuova Pec"
+          class="bds-button"
+        ></button>
+      </div>
+    </div>
+  </div>
+
+  <p-table
+    stripedRows
+    class="table flex-father flex-child"
+    #dtElencoPec
+    [columns]="_cols"
+    [value]="_value"
+    [lazy]="true"
+    [lazyLoadOnInit]="false"
+    [paginator]="true"
+    [rows]="_rows"
+    [totalRecords]="_totalRecords"
+    [rowsPerPageOptions]="[5, 10, 15, 20]"
+    [loading]="_loading"
+    (onLazyLoad)="handleEvent('onLazyLoad', $event)"
+    csvSeparator=";"
+    exportFilename="anagrafe-pec"
+    [scrollable]="true"
+    scrollHeight="flex"
+    dataKey="id"
+  >
+    <ng-template
+      #header
+      let-columns
+    >
+      <tr>
+        <!-- Colonna per expand riga -->
+        <th style="width: 5rem"></th>
+        <ng-template
+          ngFor
+          let-col
+          [ngForOf]="columns"
+        >
+          <th
+            *ngIf="col.fieldType !== 'object'"
+            [pSortableColumn]="col.field"
+            [style.width]="col.style?.width"
+            [style.minWidth]="col.style?.minWidth"
+            [style.maxWidth]="col.style?.maxWidth"
+          >
+            {{ col.header }}
+            <p-sortIcon [field]="col.field"> </p-sortIcon>
+            <!--                         ariaLabel="Activate to sort"
+                            ariaLabelDesc="Activate to sort in descending order"
+                                ariaLabelAsc="Activate to sort in ascending order" -->
+          </th>
+          <th
+            *ngIf="col.fieldType == 'object'"
+            [style.width]="col.style?.width"
+            [style.maxWidth]="col.style?.maxWidth"
+          >
+            {{ col.header }}
+          </th>
+        </ng-template>
+        <!-- Colonna di editing -->
+        <th
+          alignFrozen="right"
+          pFrozenColumn
+          [frozen]="true"
+          [style.width]="'4.375rem'"
+          [style.maxWidth]="'4.375rem'"
+        ></th>
+      </tr>
+      <tr>
+        <th style="width: 5rem"></th>
+        <th
+          *ngFor="let col of columns"
+          [ngSwitch]="col.field"
+          [ngSwitch]="col.field"
+          [style.width]="col.style?.width"
+          [style.minWidth]="col.style?.minWidth"
+          [style.maxWidth]="col.style?.maxWidth"
+          [style.text-align]="'center'"
+        >
+          <div
+            *ngSwitchCase="'aziende'"
+            style="width: 100%"
+          >
+            <app-combo-aziende
+              [azienda]="_aziendaIniziale"
+              [filterByRole]="true"
+              [readonly]="_comboAziendeReadOnly"
+              (aziendaChange)="filterComboChange('aziende', $event)"
+            ></app-combo-aziende>
+          </div>
+          <div
+            *ngSwitchCase="'attiva'"
+            style="width: 100%"
+          >
+            <p-checkbox
+              [binary]="true"
+              [indeterminate]="true"
+              (onChange)="dtElencoPec.filter($event.checked, 'attiva', col.filterMatchMode)"
+            />
+          </div>
+          <!-- <div
+            *ngSwitchCase="'strutture'"
+            style="width: 100%"
+          >
+            <app-combo-strutture-new
+              [enabled]="_aziendaFilter"
+              [strutturaIniziale]="_strutturaFilter"
+              [azienda]="_aziendaFilter"
+              (strutturaSelezionataEmit)="filterComboChange('strutture', $event)"
+            ></app-combo-strutture-new>
+          </div> -->
+          <div
+            *ngSwitchCase="'gestori'"
+            style="width: 100%"
+          >
+            <app-combo-utenti
+              [enabled]="_aziendaFilter"
+              [utenteIniziale]="_utenteFilter"
+              [azienda]="_aziendaFilter"
+              (utenteStrutturaSelezionatoEmit)="filterComboChange('gestori', $event)"
+            ></app-combo-utenti>
+          </div>
+          <div
+            *ngSwitchDefault
+            [ngSwitch]="col.fieldType"
+            style="width: 100%"
+          >
+            <!-- <p-triStateCheckbox
+              #check
+              *ngSwitchCase="'boolean'"
+              class="table-search-triStateCheckbox"
+              (onChange)="dtElencoPec.filter($event.value, col.field, col.filterMatchMode)"
+            >
+            </p-triStateCheckbox> -->
+            <input
+              *ngSwitchDefault
+              pInputText
+              attr.aria-label="Colonnna {{ col.header }}, Cella filtro"
+              type="text"
+              (input)="dtElencoPec.filter($event.target['value'].trim(), col.field, col.filterMatchMode)"
+              style="width: 100%"
+              #filterInputText
+            />
+          </div>
+        </th>
+        <!-- Colonna di editing -->
+        <th
+          alignFrozen="right"
+          pFrozenColumn
+          [frozen]="true"
+          [style.width]="'4.375rem'"
+          [style.maxWidth]="'4.375rem'"
+        ></th>
+      </tr>
+    </ng-template>
+    <ng-template
+      #body
+      let-rowData
+      let-columns="columns"
+      let-expanded="expanded"
+    >
+      <tr class="max-h-32">
+        <td class="max-h-32">
+          <p-button
+            type="button"
+            pRipple
+            [pRowToggler]="rowData"
+            [text]="true"
+            [rounded]="true"
+            [plain]="true"
+            [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+          />
+        </td>
+        <td
+          *ngFor="let col of columns"
+          [ngSwitch]="col.field"
+          [style.width]="col.style?.width"
+          [style.minWidth]="col.style?.minWidth"
+          [style.maxWidth]="col.style?.maxWidth"
+          [class]="col.class"
+        >
+          <div *ngSwitchCase="'aziende'">
+            {{ buildAziende(rowData) }}
+          </div>
+          <div *ngSwitchCase="'attiva'">
+            <p-checkbox
+              [(ngModel)]="rowData.attiva"
+              [binary]="true"
+              [disabled]="true"
+            />
+          </div>
+          <!-- <div *ngSwitchCase="'strutture'">
+            {{ buildStrutture(rowData) }}
+          </div> -->
+          <div
+            *ngSwitchCase="'gestori'"
+            class="max-h-32 overflow-hidden"
+          >
+            <div class="mb-2">
+              <a
+                class="cursor-pointer text-blue-600"
+                (click)="apriGestoriPec(rowData)"
+              >
+                Clicca qui per modificare i gestori
+              </a>
+            </div>
+            <!-- <a
+              (click)="apriGestoriPec(rowData)"
+              style="cursor: pointer"
+            >
+              {{ buildGestori(rowData) }}
+            </a> -->
+            <div class="flex gap-1 flex-wrap overflow-y-auto max-h-24">
+              @for (t of rowData.gestori; track t.id) {
+              <p-chip [label]="t.descrizione" />
+              }
+            </div>
+          </div>
+          <div
+            *ngSwitchCase="'indirizzo'"
+            class="break-all"
+          >
+            {{ rowData.indirizzo }}
+          </div>
+          <div *ngSwitchDefault>
+            {{ rowData[col.field] }}
+          </div>
+        </td>
+        <!-- Colonna di editing -->
+        <td
+          alignFrozen="right"
+          pFrozenColumn
+          [frozen]="true"
+          [style.width]="'4.375rem'"
+          [style.maxWidth]="'4.375rem'"
+          [style.textAlign]="'center'"
+        >
+          <p-button
+            [rounded]="true"
+            [text]="true"
+            type="button"
+            icon="pi pi-pencil"
+            (click)="startEditRow(rowData, 'UPDATE')"
+            pTooltip="Modifica"
+            tooltipPosition="top"
+            class="bds-button"
+            [disabled]="!possoModificareRow(rowData)"
+          ></p-button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template
+      #expandedrow
+      let-rowdata
+    >
+      <tr>
+        <td [attr.colspan]="_cols.length + 2">
+          <div class="card flex w-full max-h-64">
+            <div class="left-content flex flex-col flex-1 p-4 gap-y-1">
+              <div class="box-item flex">
+                <label class="w-40">Descrizione</label>
+                <span class="p-2">{{ rowdata.descrizione }}</span>
+              </div>
+              <div class="box-item flex">
+                <label class="w-40">Policy</label>
+                <span class="p-2">
+                  {{
+                    rowdata.messagePolicy == 0
+                      ? "0 - Download dei messaggi su babel"
+                      : rowdata.messagePolicy == 1
+                      ? "1 - Sposta i messaggi in arrivo nella cartella di backup dopo il download su babel"
+                      : "2 - Elimina i messaggi in arrivo dopo il download su babel"
+                  }}
+                </span>
+              </div>
+              <div class="box-item flex items-center gap-3">
+                <label class="w-40">Per riservato</label>
+                <p-checkbox
+                  [ngModel]="rowdata.perRiservato"
+                  [binary]="true"
+                  [disabled]="true"
+                  class="p-2"
+                />
+              </div>
+              <div class="box-item flex items-center gap-3">
+                <label class="w-40">Pubblicata IPA</label>
+                <p-checkbox
+                  [ngModel]="rowdata.publicataIPA"
+                  [binary]="true"
+                  [disabled]="true"
+                  class="p-2"
+                />
+              </div>
+            </div>
+            <p-divider layout="vertical" />
+            <div class="right-content flex-1 p-4">
+              <p-table
+                stripedRows
+                [value]="rowdata.strutture"
+                [tableStyle]="{ 'min-width': '50rem' }"
+              >
+                <ng-template #caption>
+                  <label class="mb-1">Strutture associate alla casella</label>
+                </ng-template>
+                <ng-template #header>
+                  <tr>
+                    <th>Nome</th>
+                    <th>Trasmesso a strutture figlie</th>
+                  </tr>
+                </ng-template>
+                <ng-template
+                  #body
+                  let-struttura
+                >
+                  <tr>
+                    <td>{{ struttura.nome }}</td>
+                    <td class="trasmetti-a-figlie-column">
+                      <p-checkbox
+                        [(ngModel)]="struttura.propagaPermessoPec"
+                        [disabled]="true"
+                        [binary]="true"
+                      />
+                    </td>
+                  </tr>
+                </ng-template>
+                <ng-template #emptymessage>
+                  <tr>
+                    <td colspan="2">La casella non è associata ad alcuna struttura</td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </div>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<p-dialog
+  appendTo="body"
+  showEffect="fade"
+  [modal]="true"
+  [(visible)]="_displayDetailDialog"
+  (onHide)="hideDetailDialog()"
+  styleClass="pec-detail-dialog"
+>
+  <p-toast
+    #messageez
+    key="msg_dialog_tab_elenco_pec"
+    />
+
+  <!--DIALOG DI MODIFICA/INSERIMENTO-->
+  <div
+    *ngIf="_detailDialogEntity"
+    class="grid grid-cols-2 gap-4"
+  >
+    <!-- RIGA UNO -->
+    <!-- <div class="p-col-3"></div> -->
+    <div class="col-span-2 flex">
+      <div class="flex-1">
+        <p-checkbox
+          [(ngModel)]="_detailDialogEntity.attiva"
+          inputId="attiva"
+          [binary]="true"
+        >
+        </p-checkbox>
+        <label
+          for="attiva"
+          style="margin-left: 1.25rem"
+          >Attiva</label
+        >
+      </div>
+      <!-- <div class="p-col-2"></div>
+      <div class="p-col-2"></div> -->
+      <div class="flex-1">
+        <p-checkbox
+          [(ngModel)]="_detailDialogEntity.perRiservato"
+          inputId="perRiservato"
+          [binary]="true"
+        >
+        </p-checkbox>
+        <label
+          for="perRiservato"
+          style="margin-left: 1.25rem"
+          >Per riservato</label
+        >
+      </div>
+
+      <div class="flex-1">
+        <p-checkbox
+          [(ngModel)]="_detailDialogEntity.publicataIPA"
+          inputId="publicataIPA"
+          [binary]="true"
+        >
+        </p-checkbox>
+        <label
+          for="publicataIPA"
+          style="margin-left: 1.25rem"
+          pTooltip="Campo informativo. Non ha effetti"
+          tooltipPosition="top"
+          >Pubblicata IPA</label
+        >
+      </div>
+      <!-- <div class="p-col-1"></div> -->
+
+      <!-- RIGA 2 -->
+      <!-- <div class="p-col-2"></div> -->
+      <div class="flex-1">
+        <p-checkbox
+          [(ngModel)]="_detailDialogEntity.massiva"
+          inputId="massiva"
+          [binary]="true"
+          pTooltip=""
+        >
+        </p-checkbox>
+        <label
+          for="massiva"
+          style="margin-left: 1.25rem"
+          >Massiva</label
+        >
+      </div>
+      <!-- <div class="p-col-2"></div>
+      <div class="p-col-2"></div> -->
+      <div class="flex-1">
+        <p-checkbox
+          [(ngModel)]="_detailDialogEntity.chiusa"
+          inputId="chiusa"
+          [binary]="true"
+        >
+        </p-checkbox>
+        <label
+          for="chiusa"
+          style="margin-left: 1.25rem"
+          >Chiusa</label
+        >
+      </div>
+    </div>
+    <!-- <div class="p-col-1"></div>
+    <div class="p-col-1"></div> -->
+    <!-- RIGA 3 -->
+    <!-- <div class="ui-g-2"></div>
+    <div class="ui-g-2"></div>
+    <div class="ui-g-2"></div>
+    <div class="ui-g-2"></div> -->
+    <!-- <div class="ui-g-3" *ngIf="_displayFlagImportPec">
+            <p-checkbox
+                [(ngModel)]="_detailDialogEntity.importa_casella"
+                id="importa"
+                [binary]="true">
+            </p-checkbox>
+            <label for="importa" style="margin-left: ">Importa Casella</label>
+                </div> -->
+    <!-- <div class="ui-g-4"></div> -->
+
+    <!-- ALTRE RIGHE -->
+    <div class="">
+      <label for="indirizzo">Indirizzo</label>
+      <input
+        #desc
+        pInputText
+        id="indirizzo"
+        [(ngModel)]="_detailDialogEntity.indirizzo"
+      />
+    </div>
+    <div class="">
+      <label for="descrizione">Descrizione</label>
+      <input
+        #desc
+        pInputText
+        id="descrizione"
+        [(ngModel)]="_detailDialogEntity.descrizione"
+      />
+    </div>
+    <div class="">
+      <label for="username">Username</label>
+      <input
+        #desc
+        pInputText
+        id="username"
+        [(ngModel)]="_detailDialogEntity.username"
+      />
+    </div>
+    <div class="">
+      <label for="password">Password</label
+      ><i
+        class="pi pi-info-circle"
+        pTooltip="Requisiti password"
+        (click)="_mostraRegolePassword = true"
+      ></i>
+      <div class="password-item flex flex-nowrap flex-row">
+        <input
+          #password
+          type="{{ toggleShowPasword ? 'text' : 'password' }}"
+          id="password"
+          [(ngModel)]="_detailDialogEntity.password"
+          class="p-inputtext ui-corner-all"
+          autocomplete="new-password"
+        />
+        <button
+          id="toggle-show-hide-button"
+          pButton
+          type="button"
+          icon="{{ toggleShowPasword ? 'pi pi-eye-slash' : 'pi pi-eye' }}"
+          (click)="toggleShowHidePasword()"
+          pTooltip="{{ toggleShowPasword ? 'Nascondi la password' : 'Mostra password' }}"
+          tooltipPosition="right"
+        ></button>
+      </div>
+    </div>
+    <div class="bds">
+      <label for="messagePolicy">Policy</label>
+      <p-select
+        #desc
+        optionLabel="label"
+        optionValue="value"
+        id="messagePolicy"
+        [options]="messagesPolicy"
+        [(ngModel)]="_detailDialogEntity.messagePolicy"
+        placeholder="Seleziona la Policy"
+        [showClear]="true"
+        appendTo="body"
+      >
+      </p-select>
+    </div>
+    <div class="">
+      <label for="idPecProvider.descrizione">Provider</label>
+      <p-autoComplete
+        [suggestions]="suggestionsProvider"
+        (completeMethod)="completeMethodProvider($event)"
+        id="idPecProvider"
+        optionLabel="descrizione"
+        [(ngModel)]="_detailDialogEntity.idPecProvider"
+        [dropdown]="true"
+        appendTo="body"
+      >
+      </p-autoComplete>
+    </div>
+    <div class="">
+      <label for="messagePolicy">Aziende associate</label>
+      <app-combo-aziende
+        [(azienda)]="_detailDialogEntity._aziendeSelezionateDialog"
+        [multiple]="true"
+        [filterByRole]="true"
+      ></app-combo-aziende>
+    </div>
+    <div class="">
+      <label for="giorniBozza">Giorni di validità della bozza (-1 per disabilitare l'opzione)</label>
+      <p-inputNumber
+        [(ngModel)]="_detailDialogEntity.giorniBozza"
+        [showButtons]="true"
+        buttonLayout="horizontal"
+        inputId="horizontal"
+        spinnerMode="horizontal"
+        [step]="1"
+        [min]="-1"
+        decrementButtonClass="p-button-danger"
+        decrementButtonIcon="pi pi-minus"
+        incrementButtonClass="p-button-success"
+        incrementButtonIcon="pi pi-plus"
+      >
+      </p-inputNumber>
+    </div>
+  </div>
+
+  <ng-template #footer>
+    <div class="ui-dialog-buttonpane ui-helper-clearfix editing-footer">
+      <button
+        type="button"
+        pButton
+        icon="pi pi-check"
+        (click)="detailDialogSave()"
+        label="Salva"
+      ></button>
+      <button
+        type="button"
+        pButton
+        icon="pi pi-times"
+        (click)="_displayDetailDialog = toggleShowPasword = false"
+        label="Chiudi"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  appendTo="body"
+  showEffect="fade"
+  [modal]="true"
+  [(visible)]="_gestoriDialogVisible"
+  styleClass="pec-dialog"
+  header="Gestori Pec"
+  (onHide)="onHideGestoriDialog()"
+>
+  <app-gestori-pec
+    [pec]="_gestoriDialogPec"
+    [azienda]="_gestoriDialogAzienda"
+    [comboAziendaEnabled]="true"
+    (aggiornatiGestori)="aggiornatiGestori()"
+  >
+  </app-gestori-pec>
+  <ng-template #footer>
+    <div class="ui-dialog-buttonpane ui-helper-clearfix editing-footer">
+      <button
+        type="button"
+        pButton
+        icon="pi pi-times"
+        (click)="_gestoriDialogVisible = false"
+        label="Chiudi"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  appendTo="body"
+  showEffect="fade"
+  [modal]="true"
+  header="Attenzione"
+  [(visible)]="_noAziendaGestoriWarningDialogVisible"
+>
+  <p>Per inserire i gestori devi prima associare l'azienda</p>
+  <ng-template #footer>
+    <div>
+      <button
+        type="button"
+        pButton
+        (click)="_noAziendaGestoriWarningDialogVisible = false"
+        label="Ok"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  appendTo="body"
+  showEffect="fade"
+  [modal]="true"
+  header="Requisiti password"
+  [(visible)]="_mostraRegolePassword"
+>
+  <p>La password deve avere possedere queste caratteristiche:</p>
+  <ul>
+    <li>Non deve contenere la Username</li>
+    <!-- to do nel controllo -->
+    <li>Deve contenere minimo 8 caratteri</li>
+    <li>Deve contenere almeno una lettera Maiuscola e una minuscola (a-z A-Z)</li>
+    <li>Deve contenere almeno un carattere numerico (0-9)</li>
+    <li>
+      Deve contenere almeno un carattere speciale tra questi: <br />
+      <b> ? ! &#64; # $ £ % ^ & * ( ) [ ] &#123; &#125; | / < > " ; : , . </b><br />
+    </li>
+    <li>
+      Caratteri non speciali che puoi usare:<br />
+      <b> ` ' \ ~ _ - + € =</b><br />
+      <!-- (NB: lo spazio è accettato)  -->
+    </li>
+    <li>Non avere più di due caratteri identici consecutivi</li>
+  </ul>
+</p-dialog>
+
+<p-toast [key]="'toast_tab_elenco_pec'"></p-toast>

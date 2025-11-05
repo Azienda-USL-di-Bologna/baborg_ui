@@ -1,0 +1,53 @@
+<!-- <div class="combo-aziende-container">
+  <app-combo-aziende
+    [azienda]="selectedAzienda"
+    [readonly]="false"
+    [idAziendeSceglibili]="idAziendeSceglibili"
+    [enabled]="comboAziendaEnabled"
+    (aziendaChange)="onAziendaChange($event)"
+  />
+</div>
+<p-tabs value="tab-ribaltone">
+  <p-tablist>
+    svfsddfv
+    <p-tab value="tab-ribaltone">Ribaltone</p-tab>
+    <p-tab value="tab-importazione-csv">Importazione CSV</p-tab>
+  </p-tablist>
+  <p-tabpanels>
+    <p-tabpanel value="tab-ribaltone">
+      <app-ribaltone></app-ribaltone>
+    </p-tabpanel>
+    <p-tabpanel value="tab-importazione-csv">
+      <app-importazione-csv></app-importazione-csv>
+    </p-tabpanel>
+  </p-tabpanels>
+</p-tabs>
+ -->
+<div class="header">
+  <div class="combo-aziende-container">
+    <app-combo-aziende
+      [azienda]="selectedAzienda"
+      [readonly]="false"
+      [idAziendeSceglibili]="idAziendeSceglibili"
+      [enabled]="comboAziendaEnabled"
+      (aziendaChange)="onAziendaChange($event)"
+    />
+  </div>
+  <p-selectButton
+    class="tabs"
+    [options]="tabItems"
+    [(ngModel)]="selectedTab"
+    allowEmpty="false"
+    optionLabel="label"
+  >
+  </p-selectButton>
+</div>
+@if (selectedTab && selectedTab.value === tabToSelect.LANCIA){
+<div class="flex-child body">
+  <app-lancia-ribaltone [selectedAzienda]="selectedAzienda"></app-lancia-ribaltone>
+</div>
+} @else {
+<div class="flex-child body">
+  <app-importazione-csv [selectedAzienda]="selectedAzienda"></app-importazione-csv>
+</div>
+}

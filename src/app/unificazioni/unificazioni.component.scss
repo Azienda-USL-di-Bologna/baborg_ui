@@ -1,0 +1,23 @@
+:host ::ng-deep {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  .header {
+    width: 150;
+    text-align: center;
+
+    a {
+      width: 100% !important;
+    }
+  }
+
+  .page-massimario-container,
+  app-strutture-unificate {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+}

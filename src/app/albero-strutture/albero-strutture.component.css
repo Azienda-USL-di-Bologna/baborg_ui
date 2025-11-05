@@ -1,0 +1,15 @@
+:host ::ng-deep .node-unificata {
+  color: blue;
+  font-style: italic;
+}
+
+:host ::ng-deep .node-non-unificata {
+  color: black;
+  font-style: normal;
+}
+.treestyle {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}

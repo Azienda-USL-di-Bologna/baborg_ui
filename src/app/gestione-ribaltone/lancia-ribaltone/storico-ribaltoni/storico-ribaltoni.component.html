@@ -1,0 +1,107 @@
+<div class="box">
+  <p-table
+    stripedRows
+    #dtLancioRibaltoni
+    [value]="storicoLanci"
+    [columns]="cols"
+    (onLazyLoad)="lazyLoad($event)"
+    [scrollable]="true"
+    scrollHeight="flex"
+    [loading]="loading"
+    [totalRecords]="totalRecords"
+    [lazy]="true"
+    [rows]="_rows"
+    [paginator]="true"
+    >
+    <ng-template pTemplate="caption">
+      <div class="aggiorna-container">
+        <p-button
+          class="aggiorna-button"
+          (click)="loadData(null)"
+          >
+          <i
+            class="pi pi-refresh"
+            style="margin: 0.25rem 0.25rem 0 0"
+          ></i>
+        </p-button>
+      </div>
+    </ng-template>
+    <ng-template
+      pTemplate="header"
+      let-columns
+      >
+      <!-- da scommentare -->
+      <tr>
+        @for (col of columns; track col) {
+          <th
+            [style.width]="col.style?.width"
+            [pSortableColumn]="col.field"
+            >
+            <div class="header-box">
+              <div>{{ col.header }}</div>
+              <div style="float: right">
+                <!-- <!-- da scommentare -->
+                <p-sortIcon [field]="col.field"> </p-sortIcon>
+              </div>
+            </div>
+          </th>
+        }
+      </tr>
+    </ng-template>
+    <ng-template
+      pTemplate="body"
+      let-rowData
+      let-columns="columns"
+      >
+      <tr>
+        <!-- Faccio così invece che usare il framework next perché è più veloce -->
+        <td style="width: 6.875rem; text-align: center">{{ rowData.stato }}</td>
+        <!-- <td style="width: 7.5rem; text-align: center">
+      {{ rowData.ribaltatoInternauta ? "Si" : "No" }}</td> -->
+      <!--  <td style="width: 7.5rem; text-align: center">
+      {{ rowData.ribaltatoArgo ? "Si" : "No" }}
+    </td> -->
+    <!--  <td style="width: 7.5rem; text-align: center">{{ rowData.struttureSpostate ? "Si" : "No" }}</td> -->
+    <!-- <td style="width:8.125;text-align:center">{{rowData.dataInserimentoRiga | date: 'EE d MMM y, H:mm' | titlecase}}</td> -->
+    <td style="width: 8.125rem; text-align: center">
+      {{ rowData.dataUltimaModifica | date : "EE d MMM y, H:mm" | titlecase }}
+    </td>
+    <!-- <td style="width: 9.375rem; text-align: center">{{ rowData.idAzienda?.descrizione }}</td> -->
+    <td style="width: 8.125rem; text-align: center">{{ rowData.idUtente?.idPersona?.descrizione }}</td>
+    <!-- <td style="width: 12.5rem; text-align: center">{{ rowData.email }}</td> -->
+    <td style="width: 12.5rem; text-align: left">{{ rowData.note }}</td>
+    <!-- <td class="colon-button">
+    <button
+      type="button"
+      pButton
+      (click)="showLog($event, rowData, op3)"
+      icon="pi pi-search"
+    ></button>
+  </td> -->
+</tr>
+</ng-template>
+<ng-template
+  pTemplate="emptymessage"
+  let-columns
+  >
+  <tr>
+    <td
+      [attr.colspan]="columns.length"
+      style="text-align: center"
+      >
+      Non ci sono dati da mostrare
+    </td>
+  </tr>
+</ng-template>
+</p-table>
+</div>
+
+<p-popover
+  #op3
+  appendTo="body"
+  >
+  <div
+    #logid
+    class="log-box"
+  ></div>
+</p-popover>

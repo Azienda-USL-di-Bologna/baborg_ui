@@ -1,0 +1,199 @@
+<p-dialog
+  header="{{ header }}"
+  [(visible)]="_popupLanciaRibaltorgVisible"
+  appendTo="body"
+  [style]="{ width: '36.875rem' }"
+  [modal]="true"
+  (onHide)="setOpenCloseDialogAndEmitValue(false)"
+  >
+  <!-- TODO inserire la gestione FORM
+  Guardare la new mail di gei e angular form -->
+  <div class="box-content">
+    @if (!_lancioFast) {
+      <app-combo-aziende
+        class="col-12"
+        [(azienda)]="_aziendaSelezionata"
+        (aziendaChange)="aziendaSelezionataRecived($event)"
+        [filterByRole]="true"
+        [readonly]="true"
+        >
+      </app-combo-aziende>
+    }
+    @if (!_lancioFast) {
+      <div
+        class="col-12"
+        style="margin-top: 0.5rem"
+        >
+        <p-checkbox
+          inputId="ribaltaInternauta"
+          name="group2"
+          [(ngModel)]="ribaltamento.ribaltaInternauta"
+          [binary]="true"
+          (onChange)="onChangeCheck('onInter')"
+          [ngClass]="{ 'disabled-style': ribaltamento.idAzienda == null }"
+          [disabled]="ribaltamento.idAzienda == null || !this.canCALanciareRibaltone"
+        [pTooltip]="
+          ribaltamento?.idAzienda?.ribaltaArgo === false
+            ? 'Per poter lanciare questo ribaltone devi abilitarlo. Usa il pulsante matita che vedi nell\'ultima colonna'
+            : ''
+        "
+          tooltipPosition="bottom"
+          >
+        </p-checkbox>
+        <label for="ribaltaInternauta">Ribalta su Internauta (da fonte esterna a BabOrg)</label>
+        @if (!this.loggeuserIsSD) {
+          <span
+            class="ribaltone-internauta-non-lanciabile"
+            >
+            Il ribaltone internauta verrà effettuato questa notte. Se hai una particolare urgenza (ad es. un utente è disattivo e ha
+            urgente necessità di usare Babel) contatta babelcare
+          </span>
+        }
+        <div
+          class="grid"
+          style="width: 31.25rem; margin-bottom: 0.438rem; margin-left: 2.5rem; margin-top: 0.188rem"
+          [hidden]="_lancioFast"
+          >
+          <div class="col-12">
+            <p-radioButton
+              inputId="fonte_ribaltone"
+              name="fonte_ribaltone"
+              value="gru"
+              [(ngModel)]="ribaltamento.fonteRibaltone"
+              inputId="preopt1"
+            [ngClass]="{
+              'disabled-style':
+                ribaltamento.idAzienda == null || ribaltamento.idAzienda.codice === '902' || ribaltoneGruGiaEffettuato !== true
+            }"
+            [disabled]="
+              ribaltamento.idAzienda == null ||
+              ribaltamento.idAzienda.codice === '902' ||
+              ribaltoneGruGiaEffettuato !== true ||
+              originalFonteRibaltone === 'gru_csv' ||
+              !ribaltamento.ribaltaInternauta"
+              >
+            </p-radioButton>
+            <label for="fonte_ribaltone" class="ml-2">da GRU</label>
+          </div>
+          <div class="col-12">
+            <p-radioButton
+              inputId="gru_csv"
+              name="fonte_ribaltone"
+              value="gru_csv"
+              [(ngModel)]="ribaltamento.fonteRibaltone"
+              inputId="preopt2"
+            [ngClass]="{
+              'disabled-style': ribaltamento.idAzienda == null || ribaltoneGruGiaEffettuato !== true
+            }"
+              [disabled]="ribaltamento.idAzienda == null || ribaltoneGruGiaEffettuato !== true || !ribaltamento.ribaltaInternauta"
+              >
+            </p-radioButton>
+            <label for="gru_csv" class="ml-2">da file CSV</label>
+          </div>
+        </div>
+      </div>
+    }
+    <div class="col-12">
+      <p-checkbox
+        inputId="ribaltaArgo"
+        name="group2"
+        label="Ribalta da Internauta su locale (da BabOrg a locale)"
+        [(ngModel)]="ribaltamento.ribaltaArgo"
+        (onChange)="onChangeCheck('onArgo')"
+        [binary]="true"
+        [ngClass]="{ 'disabled-style': ribaltamento.idAzienda == null }"
+        [disabled]="ribaltamento.idAzienda == null || _lancioFast"
+        [pTooltip]="
+          ribaltamento?.idAzienda?.ribaltaArgo === false
+            ? 'Per poter lanciare questo ribaltone devi abilitarlo. Usa il pulsante matita che vedi nell\'ultima colonna'
+            : ''
+        "
+        tooltipPosition="bottom"
+        >
+      </p-checkbox>
+      <label for="ribaltaArgo">Ribalta da Internauta su locale (da BabOrg a locale)</label>
+    </div>
+    <div class="col-12 mail-box">
+      <span class="p-float-label mail-box-input">
+        <label for="email">Inserisci il tuo indirizzo e-mail</label>
+        <input
+          id="email"
+          type="text"
+          pInputText
+          [(ngModel)]="ribaltamento.email"
+          style="width: 100%"
+          />
+
+        </span>
+        <!-- Funzione riattivabile in futuro. Non cancellare -->
+        <!-- <span class="mail-box-pennetta" (click)="addUserEmail()" pTooltip="Aggiungi la e-mail personale"><i class="pi pi-pencil"></i></span> -->
+      </div>
+      <div
+        style="margin-top: 0.5rem"
+        class="col-12"
+        >
+        <label>Inserisci le tue note</label>
+        <textarea
+          pInputTextArea
+          class="text-area-editing"
+          [(ngModel)]="ribaltamento.note"
+          >
+        </textarea>
+      </div>
+    </div>
+    <ng-template #footer>
+      <div class="ui-dialog-buttonpane ui-helper-clearfix editing-footer">
+        <button
+          pButton
+          icon="pi pi-check"
+          label="Lancia"
+          (click)="ribaltamento.ribaltaInternauta == false ? lanciaRibaltone() : (showAvviso = true)"
+        [disabled]="
+          ribaltamento.idAzienda == null || (ribaltamento.ribaltaInternauta === false && ribaltamento.ribaltaArgo === false)
+        "
+        ></button>
+        <button
+          pButton
+          icon="pi pi-times"
+          label="Annulla"
+          (click)="ribaltamento.ribaltaInternauta = false; setOpenCloseDialogAndEmitValue(false)"
+        ></button>
+      </div>
+    </ng-template>
+  </p-dialog>
+
+  <p-dialog
+    appendTo="body"
+    showEffect="fade"
+    [modal]="true"
+    [(visible)]="showAvviso"
+    >
+    <div class="dialog-avviso">
+      <p style="text-align: center; font-size: 1.25rem"><b>Attenzione!</b></p>
+      <p style="text-align: center">
+        Vorremmo informarvi che l'utilizzo del ribaltone internauta potrebbe causare rallentamenti al sistema. Vi invitiamo a
+        limitarne l'utilizzo il più possibile per garantire la migliore esperienza d'uso. In caso di necessità, potete aspettare il
+        servizio notturno per eventuali cambiamenti. Grazie per la comprensione
+      </p>
+      <div style="display: flex; justify-content: center; margin-top: 1.25rem">
+        <button
+          pButton
+          icon="pi pi-check"
+          label="Ho preso visione"
+          (click)="lanciaRibaltone(); showAvviso = false"
+        [disabled]="
+          ribaltamento.idAzienda == null || (ribaltamento.ribaltaInternauta === false && ribaltamento.ribaltaArgo === false)
+        "
+          style="position: center"
+        ></button>
+        <div style="width: 1rem"></div>
+        <button
+          pButton
+          icon="pi pi-times"
+          label="Annulla"
+          (click)="setOpenCloseDialogAndEmitValue(false); showAvviso = false"
+          style="position: center"
+        ></button>
+      </div>
+    </div>
+  </p-dialog>

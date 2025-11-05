@@ -1,0 +1,230 @@
+:host ::ng-deep {
+  flex: 1 1 0 !important;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+::ng-deep .search {
+  padding-right: 0.9rem;
+}
+
+::ng-deep .search-container {
+  display: flex;
+  flex-direction: row;
+
+  .p-element .p-button {
+    //rendo invisibile la freccetta dell'autocomplete
+    display: none;
+  }
+}
+
+p-tree[styleclass="titoli-tree"] {
+  flex: 1 1 0;
+  overflow: hidden;
+}
+
+::ng-deep .titoli-tree {
+  border: none;
+  overflow: auto;
+
+  .p-tree-node-label {
+    width: 100%;
+  }
+
+  .titolo-node {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+
+    .colored-classificazione-level-1 {
+      color: rgb(47, 81, 202) !important;
+    }
+
+    .colored-classificazione-level-2 {
+      color: #936 !important;
+    }
+
+    .colored-classificazione-level-3 {
+      color: rgb(191, 164, 27) !important;
+    }
+
+    .label-node {
+      width: 100%;
+      align-items: center;
+      flex: 1 1 0;
+      display: flex;
+      flex-direction: row;
+
+      .disabled-node {
+        pointer-events: none;
+        opacity: 50%;
+      }
+
+      .colored-level-1 {
+        color: rgb(47, 81, 202) !important;
+      }
+
+      .colored-level-2 {
+        color: #936 !important;
+      }
+
+      .colored-level-3 {
+        color: rgb(191, 164, 27) !important;
+      }
+
+      .icon-bookmark {
+        padding-right: 0.5rem;
+      }
+
+      .icon-occupazione {
+        // padding-left: 0.5rem;
+        padding-right: 0.5rem;
+      }
+
+      .classificazione {
+        padding-right: 0.5rem;
+      }
+
+      .input {
+        flex: 1 1 0;
+        width: 100%;
+        margin-left: 0.5rem;
+        border-top: none;
+        border-left: none;
+        border-right: none;
+      }
+
+      .nome {
+        // padding-left: 0.5rem;
+        display: flex;
+        white-space: normal !important;
+      }
+    }
+
+    .icons-container {
+      padding-right: 1.5rem;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
+      opacity: 100%;
+
+      .icon {
+        cursor: pointer !important;
+        padding-top: 0.1rem;
+        padding-left: 0.9rem;
+
+        &:hover {
+          color: #936;
+        }
+      }
+
+      .edit-icon {
+        //color: #203244;
+      }
+
+      .confirm-icon {
+        color: green;
+        padding-left: 1rem;
+
+        &:hover {
+          color: rgb(1, 92, 1);
+        }
+      }
+
+      .bottone-annulla-chiusura {
+        margin-left: 3rem;
+        text-align: center;
+        border: 1px solid rgba(0, 0, 0, 0.4);
+        color: #203244;
+        padding: 0.3rem;
+        cursor: pointer;
+
+        &:hover {
+          background-color: rgba(32, 50, 68, 0.7);
+          color: rgba(255, 255, 255);
+        }
+      }
+    }
+
+    .bottone-selezione {
+      margin-left: 3rem;
+      margin-right: 1rem;
+      text-align: center;
+      border: 1px solid rgba(0, 0, 0, 0.4);
+      color: #203244;
+      padding: 0.3rem;
+      cursor: pointer;
+      height: fit-content;
+
+      &:hover {
+        background-color: rgba(32, 50, 68, 0.7);
+        color: rgba(255, 255, 255);
+      }
+    }
+  }
+
+  .p-tree-node-selected {
+    .titolo-node {
+      .colored-classificazione-level-1 {
+        color: rgb(102, 124, 204) !important;
+      }
+
+      .colored-classificazione-level-2 {
+        color: rgb(158, 86, 122) !important;
+      }
+
+      .colored-classificazione-level-3 {
+        color: rgb(191, 164, 27) !important;
+      }
+
+      .label-node {
+        .colored-level-1 {
+          color: rgb(102, 124, 204) !important;
+        }
+
+        .colored-level-2 {
+          color: rgb(158, 86, 122) !important;
+        }
+
+        .colored-level-3 {
+          color: rgb(191, 164, 27) !important;
+        }
+      }
+    }
+  }
+
+  .dialog-footer-container {
+    display: flex;
+    flex-direction: row;
+    height: 100%;
+    overflow: hidden;
+    justify-content: space-between;
+
+    .buttons {
+      width: 8rem;
+    }
+
+    .annulla-button {
+      flex: 1 1 0;
+    }
+  }
+
+  .not-hovered-node-icons {
+    opacity: 0% !important;
+  }
+
+  // ::ng-deep .p-confirm-popup {
+  //   transform: translateX(100%) !important; /* Sposta il popup a destra del target */
+  // }
+
+  ::ng-deep .dialog-footer-container .p-button {
+    width: auto;
+    flex: auto !important;
+  }
+
+  ::ng-deep .p-confirm-dialog-message {
+    height: 100%;
+  }
+}

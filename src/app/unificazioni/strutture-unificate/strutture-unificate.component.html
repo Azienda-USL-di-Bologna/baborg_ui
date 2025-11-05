@@ -1,0 +1,374 @@
+<p-toast></p-toast>
+
+<div class="flex-father">
+  <div
+    class="p-col-12 bozza-buttons"
+    *ngIf="stato === STATI.Bozza"
+  >
+    <button
+      pButton
+      (click)="activateRecords()"
+      label="Attiva Bozze"
+      pTooltip="Attiva tutte le unificazioni attualmente in bozza"
+      class="bozza-button"
+      [disabled]="selectedRows.length == 0"
+    ></button>
+    <button
+      pButton
+      icon="pi pi-plus"
+      (click)="showDettaglioRecordDialog()"
+      label="Aggiungi"
+      pTooltip="Crea una nuova bozza di unificazione"
+      class="bozza-button"
+    ></button>
+  </div>
+  <div class="p-col-12 table-container">
+    <p-table
+      stripedRows
+      #dt
+      [value]="struttureUnificate"
+      [columns]="cols"
+      [rows]="10"
+      [paginator]="true"
+      [rowsPerPageOptions]="[5, 10, 15, 20]"
+      [lazy]="true"
+      [totalRecords]="totalRecords"
+      [(selection)]="selectedRows"
+      (onRowSelect)="handleEvent('onRowSelect', selectedRows)"
+      (onRowUnselect)="handleEvent('onRowSelect', selectedRows)"
+      (onLazyLoad)="handleEvent('onLazyLoad', $event)"
+      [scrollable]="true"
+      selectionMode="multiple"
+      scrollHeight="flex"
+      dataKey="id"
+    >
+      <ng-template
+        #header
+        let-columns
+      >
+        <tr>
+          @for (col of columns; track $index) { @if (col.frozen) {
+          <th
+            [ngClass]="col.class"
+            [alignFrozen]="col.alignFrozen"
+            pFrozenColumn
+            [frozen]="true"
+          >
+            @if ( col.header == 'check') {
+            <p-tableHeaderCheckbox> </p-tableHeaderCheckbox>
+            } @else {
+            {{ col.header }}
+            }
+          </th>
+          } @else {
+          <th [ngClass]="col.class">
+            <div
+              *ngIf="col.field != undefined"
+              [pSortableColumn]="col.field"
+            >
+              {{ col.header }}
+              <p-sortIcon [field]="col.field"></p-sortIcon>
+            </div>
+          </th>
+          } }
+          <!-- <ng-container *ngFor="let col of columns">
+            
+          </ng-container> -->
+        </tr>
+        <tr>
+          <ng-container *ngFor="let col of columns">
+            @if (col.frozen) {
+            <th
+              [ngClass]="col.class"
+              [alignFrozen]="col.alignFrozen"
+              pFrozenColumn
+              [frozen]="true"
+            ></th>
+            } @else {
+            <th
+              [ngSwitch]="col.filterWidget"
+              [ngClass]="col.class"
+            >
+              <div
+                *ngIf="col.field != undefined"
+                style="width: 100%"
+              >
+                <p-datepicker
+                  #calGen
+                  *ngSwitchCase="'Calendar'"
+                  [(ngModel)]="dataRange[col.field]"
+                  placeholder="Scegli..."
+                  [showButtonBar]="true"
+                  [showIcon]="false"
+                  dateFormat="dd/mm/yy"
+                  [showTime]="true"
+                  (onSelect)="onCalendarAction($event, col.field, 'select')"
+                  (onClearClick)="onCalendarAction($event, col.field, 'clear')"
+                  (onTodayClick)="onCalendarAction($event, col.field, 'today')"
+                  appendTo="body"
+                  selectionMode="range"
+                  [readonlyInput]="true"
+                  [pTooltip]="calendarTooltip(col.field)"
+                  inputId="CalInput_{{ col.field }}"
+                >
+                </p-datepicker>
+                <input
+                  *ngSwitchDefault
+                  pInputText
+                  attr.aria-label="Colonnna {{ col.header }}, Cella filtro"
+                  type="text"
+                  (input)="dt.filter($event.target['value'].trim(), col.field, col.filterMatchMode)"
+                  style="width: 100%"
+                  #filterInputText
+                />
+              </div>
+            </th>
+            }
+          </ng-container>
+        </tr>
+      </ng-template>
+      <ng-template
+        #body
+        let-strutturaUnificata
+      >
+        <tr
+          class="row-class"
+          [ngClass]="{ 'bozza-attiva': stato === STATI.Bozza && strutturaUnificata.dataAccensioneAttivazione != null }"
+        >
+          @if (stato === STATI.Bozza) {
+          <td
+            class="column-checkbox"
+            alignFrozen="left"
+            pFrozenColumn
+            [frozen]="true"
+          >
+            <p-tableCheckbox
+              [value]="strutturaUnificata"
+              [disabled]="
+                (!strutturaUnificata.dataAttivazione || strutturaUnificata.dataAccensioneAttivazione != null) &&
+                !usaRibaltoneVeloce
+              "
+            />
+          </td>
+          }
+          <td class="column-data">{{ strutturaUnificata.dataAttivazione | date : "dd/MM/yyyy HH:mm" }}</td>
+          @if (stato === STATI.Storico || stato === STATI.Corrente) {
+          <td class="column-data">
+            {{ strutturaUnificata.dataDisattivazione | date : "dd/MM/yyyy HH:mm" }}
+          </td>
+          }
+          <td class="column-azienda">
+            {{ strutturaUnificata.idStrutturaSorgente.idAzienda.descrizione }}
+          </td>
+          <td class="column-struttura">{{ strutturaUnificata.idStrutturaSorgente.descrizioneCustom }}</td>
+          <td class="column-azienda">{{ strutturaUnificata.idStrutturaDestinazione.idAzienda.descrizione }}</td>
+          <td class="column-struttura">{{ strutturaUnificata.idStrutturaDestinazione.descrizioneCustom }}</td>
+          <td class="column-operazione">{{ strutturaUnificata.tipoOperazione }}</td>
+          <td class="column-data">{{ strutturaUnificata.dataInserimentoRiga | date : "dd/MM/yyyy HH:mm" }}</td>
+          @if (stato === STATI.Bozza){
+          <td
+            class="column-button"
+            alignFrozen="right"
+            pFrozenColumn
+            [frozen]="true"
+          >
+            <p-button
+              [rounded]="true"
+              [text]="true"
+              icon="pi pi-pencil"
+              (click)="showDettaglioRecordDialog(strutturaUnificata)"
+              pTooltip="Modifica bozza"
+              class="bozza-button"
+            ></p-button>
+          </td>
+
+          <td
+            class="column-button"
+            alignFrozen="right"
+            pFrozenColumn
+            [frozen]="true"
+          >
+            <p-button
+              [rounded]="true"
+              [text]="true"
+              icon="pi pi-trash"
+              (click)="deleteRecord(strutturaUnificata)"
+              pTooltip="Elimina bozza"
+              class="bozza-button"
+            ></p-button>
+          </td>
+          } @if(stato === STATI.Corrente && (loggedUser.isCI() || loggedUser.isCA())){
+          <td
+            class="column-button"
+            alignFrozen="right"
+            pFrozenColumn
+            [frozen]="true"
+          >
+            <p-button
+              [rounded]="true"
+              [text]="true"
+              icon="pi pi-power-off"
+              (click)="showDeactivateDialog(strutturaUnificata)"
+              class="p-button-danger"
+              pTooltip="Disattiva unificazione"
+              class="deactivate-button"
+            ></p-button>
+          </td>
+          }
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<p-dialog
+  header="Bozza unificazione"
+  [(visible)]="displayDettaglioRecordDialog"
+  showEffect="fade"
+  [modal]="true"
+  appendTo="body"
+  [style]="{ width: '50rem' }"
+>
+  <div
+    class="p-grid p-fluid editing-grid"
+    *ngIf="strutturaUnificataPopup"
+  >
+    <!-- <div class="p-col-4">
+      
+    </div> -->
+    <div class="p-col-8">
+      <label for="az-sorg">Azienda sorgente</label>
+      <app-combo-aziende
+        [(azienda)]="aziendaSorgente"
+        (aziendaChange)="aziendaSorgSelezionataRecived($event)"
+      >
+      </app-combo-aziende>
+    </div>
+    <!-- <div class="p-col-4">
+      <label for="st-sorg">Struttura sorgente</label>
+    </div> -->
+    <div class="p-col-8">
+      <!--  -->
+      <app-combo-strutture-new
+        [enabled]="aziendaSorgente != null"
+        [azienda]="aziendaSorgente"
+        [strutturaIniziale]="strutturaUnificataPopup.idStrutturaSorgente"
+        (strutturaSelezionataEmit)="strutturaSorgSelezionataRecived($event)"
+      >
+      </app-combo-strutture-new>
+    </div>
+    <!--  <div class="p-col-4">
+      <label for="az-dest">Azienda destinazione</label>
+    </div> -->
+    <div class="p-col-8">
+      <label for="az-dest">Azienda destinazione</label>
+      <app-combo-aziende
+        [(azienda)]="aziendaDestinazione"
+        (aziendaChange)="aziendaDestSelezionataRecived($event)"
+      >
+      </app-combo-aziende>
+    </div>
+    <!-- <div class="p-col-4">
+      <label for="st-dest">Struttura destinazione</label>
+    </div> -->
+    <div class="p-col-8">
+      <label for="st-dest">Struttura destinazione</label>
+      <app-combo-strutture-new
+        [enabled]="aziendaDestinazione != null"
+        [azienda]="aziendaDestinazione"
+        [strutturaIniziale]="strutturaUnificataPopup.idStrutturaDestinazione"
+        (strutturaSelezionataEmit)="strutturaDestSelezionataRecived($event)"
+      >
+      </app-combo-strutture-new>
+    </div>
+    <!-- <div class="p-col-4">
+      <label for="tp-operaz">Tipo operazione</label>
+    </div> -->
+    <div class="p-col-8">
+      <label for="tp-operaz">Tipo operazione</label>
+      <app-combo-tipi-operazione
+        [tipoOperazioneIniziale]="strutturaUnificataPopup.tipoOperazione"
+        (tipoOperazioneSelezionataEmit)="tipoOperazioneSelezionataRecived($event)"
+      >
+      </app-combo-tipi-operazione>
+    </div>
+    <!-- <div class="p-col-4">
+      <label>Data attivazione</label>
+    </div> -->
+    @if(!usaRibaltoneVeloce) {
+    <div class="p-col-8">
+      <label>Data attivazione</label>
+      <p-datepicker
+        [(ngModel)]="strutturaUnificataPopup.dataAttivazione"
+        dateFormat="dd/mm/yy"
+        appendTo="body"
+        [showIcon]="true"
+        [showButtonBar]="true"
+        [readonlyInput]="true"
+        class="calendario-editing"
+      >
+      </p-datepicker>
+    </div>
+    }
+  </div>
+  <ng-template #footer>
+    <div class="p-dialog-buttonpane p-helper-clearfix editing-footer">
+      <p-button
+        icon="pi pi-check"
+        (click)="saveRecord()"
+        [label]="newRow ? 'Salva' : 'Salva e attiva'"
+      ></p-button>
+      <p-button
+        icon="pi pi-times"
+        (click)="closeDettaglioRecordDialog()"
+        label="Chiudi"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  header="Disattiva unificazione"
+  [(visible)]="displayDisattivaDialog"
+  [modal]="true"
+  appendTo="body"
+>
+  <div class="p-grid">
+    <div class="p-col-4">
+      <label>Data disattivazione</label>
+    </div>
+    <div class="p-col-8">
+      <p-datepicker
+        [(ngModel)]="datiDisattivazionePopup.dataDisattivazione"
+        dateFormat="dd/mm/yy"
+        appendTo="body"
+        [showIcon]="true"
+        [showOnFocus]="false"
+        class="calendario-editing"
+        [showButtonBar]="true"
+        [showTime]="true"
+        [disabled]="usaRibaltoneVeloce"
+        ><!-- [readonlyInput]="true" -->
+      </p-datepicker>
+    </div>
+  </div>
+  <ng-template #footer>
+    <div class="p-dialog-buttonpane p-helper-clearfix editing-footer">
+      <button
+        type="button"
+        pButton
+        icon="pi pi-check"
+        (click)="deactivateRecord()"
+        label="Disattiva"
+        [disabled]="!datiDisattivazionePopup.dataDisattivazione"
+      ></button>
+      <button
+        type="button"
+        pButton
+        icon="pi pi-times"
+        (click)="closeDisattivaDialog()"
+        label="Chiudi"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

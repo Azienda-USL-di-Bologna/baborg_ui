@@ -1,0 +1,48 @@
+<div class="combo-aziende">
+  <app-combo-aziende
+    (aziendaChange)="aziendaSelezionataRecived($event)"
+    [(azienda)]="_aziendaSelezionata"
+    [filterByRole]="true"
+    >
+  </app-combo-aziende>
+</div>
+
+@if (_aziendaSelezionata) {
+  <p-splitter
+    styleClass="splitter"
+    class="flex-child mh0 splitter"
+    >
+    <ng-template pTemplate>
+      <div class="innercomp container-albero">
+        @if (_aziendaSelezionata) {
+          <app-albero-organigramma
+            [azienda]="_aziendaSelezionata"
+            (strutturaSelezionataEmit)="strutturaSelezionataRecived($event)"
+            class="innercomp"
+            >
+          </app-albero-organigramma>
+        }
+      </div>
+    </ng-template>
+    <ng-template pTemplate>
+      <div class="dettaglio-sruttura">
+        <!-- <h4 *ngIf="_aziendaSelezionata && _strutturaSelezionata">
+      {{_strutturaSelezionata.nome}}</h4> -->
+      <app-tabella-associa-pec-strutture-wrapper
+        [aziendaAndStruttura]="_aziendaAndStruttura"
+        class="innercomp"
+        >
+        </app-tabella-associa-pec-strutture-wrapper
+        ><!-- [styleclass]="innercomp" -->
+        <!-- <h3 *ngIf="!_strutturaSelezionata" style="text-align: center">Nessuna struttura selezionata</h3>  -->
+      </div>
+    </ng-template>
+  </p-splitter>
+}
+@if (!_aziendaSelezionata) {
+  <label
+    class="empty-combo-label"
+    >Seleziona un azienda</label
+    >
+  }
+  <p-toast position="top-right"></p-toast>

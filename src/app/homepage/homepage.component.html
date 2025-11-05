@@ -1,0 +1,39 @@
+<h1>Interfacce disponibili:</h1>
+<p>
+  <a routerLink="/organigramma-new">Organigramma</a>
+</p>
+<p>
+  <a routerLink="/gestione-permessi">Gestione Permessi</a>
+</p>
+<p>
+  <a routerLink="/titolario">Titolario</a>
+</p>
+<p>
+  <a routerLink="/pool">Pool</a>
+</p>
+@if ((loginService.loggedUser$ | async).hasRole(CODICI_RUOLO.CA)) {
+  <p>
+    <a routerLink="/strutture-unificate">Strutture unificate</a>
+  </p>
+  <p>
+    <a routerLink="/anagrafe-pec">Anagrafe pec</a>
+  </p>
+  <p>
+    <a routerLink="/associa-pec-strutture">Associa pec-strutture</a>
+  </p>
+  <p>
+    <a routerLink="/ribaltorg">Ribaltorg</a>
+  </p>
+  <p>
+    <a routerLink="/gestione-ribaltone">Gestione ribaltone</a>
+  </p>
+  <p>
+    <a routerLink="/amministrazione-messaggi">Amministrazione Messaggi</a>
+  </p>
+  <p>
+    <a routerLink="/massimario">Massimario</a>
+  </p>
+  <p>
+    <a routerLink="/gestione-ruoli">Gestione ruoli</a>
+  </p>
+}

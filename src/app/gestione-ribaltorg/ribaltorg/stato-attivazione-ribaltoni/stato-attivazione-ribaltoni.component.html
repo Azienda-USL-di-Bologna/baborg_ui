@@ -1,0 +1,252 @@
+<p-table stripedRows
+  [value]="statoRibaltoni"
+  [columns]="cols"
+  dataKey="id"
+  rowExpandMode="single"
+  (onRowExpand)="onRowExpand($event)"
+  [scrollable]="true"
+  scrollHeight="flex"
+  styleClass="table-stato-ribaltoni"
+  [expandedRowKeys]="expandedRows"
+>
+  <ng-template #header let-columns>
+    <tr>
+      <th class="expansion-column"></th>
+      <th
+        *ngFor="let col of columns"
+        [style.width]="col.style?.width"
+      >
+        {{ col.header }}
+      </th>
+    </tr>
+  </ng-template>
+  <ng-template #body
+    let-rowData
+    let-columns="columns"
+    let-expanded="expanded"
+  >
+    <tr>
+      <td class="expansion-column">
+        <a
+          href="#"
+          [pRowToggler]="rowData"
+          pTooltip="Storico modifiche configurazione"
+        >
+          <i
+            class="chevron-toggler"
+            [ngClass]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+          ></i>
+        </a>
+      </td>
+      <td
+        *ngFor="let col of columns"
+        [ngStyle]="col.style"
+      >
+        <div *ngIf="col.field === 'codice'">
+          {{ rowData[col.field] }}
+        </div>
+        <div *ngIf="col.field === 'descrizione'">
+          {{ rowData[col.field] }}
+        </div>
+        <div *ngIf="col.field === 'ribaltaInternauta'">
+          {{ rowData[col.field] ? "Sì" : "No" }}
+        </div>
+        <div *ngIf="col.field === 'ribaltaArgo'">
+          {{ rowData[col.field] ? "Sì" : "No" }}
+        </div>
+        <div *ngIf="col.field === 'stato'">
+          {{ rowData.ribaltoneDaLanciareList[0]?.stato }}
+        </div>
+        <button
+          pButton
+          *ngIf="col.field === 'button'"
+          icon="pi pi-pencil"
+          (click)="editaAttivazione(rowData)"
+          pTooltip="Modifica configurazione del Ribaltone automatico"
+        ></button>
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #expandedrow
+    let-rowData
+    let-columns="columns"
+  >
+    <tr>
+      <td [attr.colspan]="columns.length + 1">
+        <span class="title-storico-modifiche">Storico modifiche configurazione</span>
+        <app-storico-attivazione-ribaltoni
+          [idAzienda]="idAziendaExpanded"
+          class="storico-attivazioni"
+        >
+        </app-storico-attivazione-ribaltoni>
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #footer></ng-template>
+  
+</p-table>
+
+<p-dialog
+  header="Edita la configurazione del ribaltone"
+  [(visible)]="editingVisible"
+  [style]="{ width: '36.875rem' }"
+  [modal]="true"
+>
+  Stai editando:
+  <h4 style="display: inline">{{ editingRow?.idAzienda?.descrizione }}</h4>
+  <div
+    class="box-content"
+    style="margin-top: 0.5rem"
+    >
+    <div>
+      <p-checkbox
+        name="group2"
+        inputId="ribaltaInternauta"
+        [(ngModel)]="editingRow.ribaltaInternauta"
+        [binary]="true"
+      >
+      </p-checkbox>
+      <label for="ribaltaInternauta">Ribalta su Internauta (da fonte esterna a BabOrg)</label>
+    </div>
+    <div
+      class="p-grid"
+      style="width: 31.25rem; margin-bottom: 0.438rem; margin-left: 2.5rem; margin-top: 0.188rem"
+    >
+      <div class="p-col-12">
+        <p-radioButton
+          inputId="fonte_ribaltone"
+          name="fonte_ribaltone"
+          label="da GRU"
+          value="gru"
+          [(ngModel)]="editingRow.fonteRibaltone"
+          inputId="preopt1"
+          [ngClass]="{
+            'disabled-style':
+              editingRow.idAzienda == null || editingRow.idAzienda.codice === '902' || ribaltoneGruGiaEffettuato !== true
+          }"
+          [disabled]="
+            editingRow.idAzienda == null ||
+            editingRow.idAzienda.codice === '902' ||
+            ribaltoneGruGiaEffettuato !== true ||
+            !gruAperto
+          "
+        >
+        </p-radioButton>
+        <label for="fonte_ribaltone" class="ml-2">da GRU</label>
+      </div>
+      <div class="p-col-12">
+        <p-radioButton
+          inputId="gru_csv"
+          name="fonte_ribaltone"
+          value="gru_csv"
+          [(ngModel)]="editingRow.fonteRibaltone"
+          inputId="preopt2"
+          [ngClass]="{ 'disabled-style': editingRow.idAzienda == null || ribaltoneGruGiaEffettuato !== true }"
+          [disabled]="editingRow.idAzienda == null || ribaltoneGruGiaEffettuato !== true || !gruAperto"
+        >
+          <!-- (onClick)='passaggioDaGRU()' -->
+        </p-radioButton>
+        <label for="gru_csv" class="ml-2">da file CSV</label>
+      </div>
+      <!-- <div class="p-col-12">
+        <p-radioButton
+        inputId="fonte_ribaltone"
+          name="fonte_ribaltone"
+          value="gru_fake"
+          [(ngModel)]="editingRow.fonteRibaltone"
+          inputId="preopt3"
+          [ngClass]="{
+            'disabled-style':
+              editingRow.idAzienda == null || editingRow.idAzienda.codice !== '902' || ribaltoneGruGiaEffettuato !== true
+          }"
+          [disabled]="editingRow.idAzienda == null || editingRow.idAzienda.codice !== '902' || ribaltoneGruGiaEffettuato !== true"
+        >
+        </p-radioButton>
+        <label for="fonte_ribaltone" class="ml-2">da tabelle di transizione formato GRU (solo AOSP Parma)</label>
+      </div> -->
+      <!-- <div class="p-col-12">
+        <p-radioButton
+          name="fonte_ribaltone"
+          label="da Aliseo (in dismissione)"
+          value="aliseo"
+          [(ngModel)]="editingRow.fonteRibaltone"
+          inputId="preopt4"
+          [ngClass]="{
+            'disabled-style':
+              editingRow.idAzienda == null || editingRow.idAzienda.codice === '902' || ribaltoneGruGiaEffettuato === true
+          }"
+          [disabled]="editingRow.idAzienda == null || editingRow.idAzienda.codice === '902' || ribaltoneGruGiaEffettuato === true"
+        >
+        </p-radioButton>
+      </div> -->
+      <!-- <div class="p-col-12">
+        <p-radioButton
+          name="fonte_ribaltone"
+          label="da tabelle di transizione formato Aliseo (solo AOSP Parma)"
+          value="aliseo902"
+          [(ngModel)]="editingRow.fonteRibaltone"
+          inputId="preopt5"
+          [ngClass]="{
+            'disabled-style':
+              editingRow.idAzienda == null || editingRow.idAzienda.codice !== '902' || ribaltoneGruGiaEffettuato === true
+          }"
+          [disabled]="editingRow.idAzienda == null || editingRow.idAzienda.codice !== '902' || ribaltoneGruGiaEffettuato === true"
+        >
+        </p-radioButton>
+      </div> -->
+    </div>
+  </div>
+  <div class="ui-g-12">
+    <p-checkbox
+      inputId="ribaltaArgo"
+      name="group2"
+      [(ngModel)]="editingRow.ribaltaArgo"
+      [binary]="true"
+    >
+    </p-checkbox>
+    <label for="ribaltaArgo">Ribalta da Internauta su locale (da BabOrg a locale)</label>
+  </div>
+  <div
+    style="margin-top: 0.5rem"
+    class="ui-g-12"
+  >
+    <span class="p-float-label">
+      <label for="float-text">Inserisci le tue note</label>
+      <textarea
+        pInputText
+        id="float-text"
+        class="text-area-editing"
+        [(ngModel)]="editingRow.note"
+      >
+      </textarea>
+      
+    </span>
+  </div>
+  <ng-template #footer>
+    <div class="ui-dialog-buttonpane ui-helper-clearfix editing-footer">
+      <button
+        pButton
+        icon="pi pi-check"
+        label="Salva"
+        (click)="saveEditing()"
+        style="width: 6.25rem"
+      ></button>
+      <button
+        pButton
+        icon="pi pi-times"
+        label="Annulla"
+        (click)="editingVisible = false"
+        style="width: 6.25rem"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>
+<p-toast></p-toast>
+<p-confirmDialog
+  #cd
+  acceptLabel="Sì"
+  rejectLabel="No"
+  key="confirmation"
+  appendTo="body"
+>
+</p-confirmDialog>

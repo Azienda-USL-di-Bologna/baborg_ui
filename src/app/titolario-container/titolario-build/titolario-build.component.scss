@@ -1,0 +1,196 @@
+:host ::ng-deep {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 1rem;
+}
+
+::ng-deep p-splitter[styleclass="main-splitter"] {
+  display: flex;
+  flex: 1 1 0 !important;
+
+  &.p-splitter {
+    flex: 1 1 0;
+    overflow-x: hidden;
+
+    .p-splitterpanel {
+      height: 100%;
+    }
+  }
+
+  .albero-corrente-container {
+    width: 100%;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+
+    .albero-titoli-corrente {
+      padding: 1rem;
+      padding-top: 0;
+    }
+  }
+
+  .albero-bozza-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+
+    .albero-titoli-bozza {
+      padding: 1rem;
+      padding-top: 0;
+    }
+  }
+
+  .albero-chiusi-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+
+    .albero-titoli-chiusi {
+      padding: 1rem;
+      padding-top: 0;
+    }
+  }
+
+  .header {
+    padding: 0.5rem 1rem;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-self: flex-start;
+    align-items: center;
+    width: 100%;
+    height: 5rem;
+
+    .caption-label {
+      color: #203244;
+      width: 35%;
+    }
+
+    .icons-container {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      width: 65%;
+
+      .icon-div {
+        padding: 0rem 0.5rem 0rem 0.5rem;
+        align-items: center;
+        display: flex;
+        flex-direction: column;
+        cursor: pointer !important;
+        text-align: center;
+        width: 25%;
+
+        .icon {
+          font-size: 1.5rem;
+          padding-bottom: 0.5rem;
+        }
+
+        .label-header-function {
+          font-size: 0.8rem;
+        }
+      }
+
+      .avvia-titolario-style {
+        color: rgb(238, 95, 6) !important;
+
+        &:hover {
+          color: rgb(146, 58, 3) !important;
+        }
+      }
+
+      .colored-generic-icon {
+        color: #203244;
+
+        &:hover {
+          color: #936;
+        }
+      }
+    }
+  }
+
+  .dettaglio-titolo-container {
+    padding: 0.5rem 0.5rem 0.5rem 0.5rem;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    height: 100%;
+
+    .placeholder {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100%;
+      text-align: center;
+
+      .emptymessage {}
+    }
+  }
+}
+
+.disabled-portion {
+  pointer-events: none;
+  opacity: 0.2;
+}
+
+.disabled-portion .important-enabled-portion {
+  pointer-events: auto !important;
+  opacity: 1 !important;
+}
+
+::ng-deep .table-selezione-diramazioni .p-datatable-header {
+  height: 2rem;
+  display: flex;
+  align-items: center;
+}
+
+.item-container {
+  align-content: center;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+
+  .delete-icon {
+    cursor: pointer !important;
+    color: #203244;
+
+    &:hover {
+      color: #936;
+    }
+  }
+}
+
+/* Evidenziazione iniziale della riga */
+.highlight {
+  background-color: lightyellow;
+  transition: background-color 2s ease;
+  /* Durata della transizione */
+}
+
+/* Sfumatura (fade-out) */
+.fade-out {
+  background-color: transparent;
+  transition: background-color 2s ease;
+  /* Durata della transizione */
+}
+
+.popup-dirama-icons {
+  padding-right: 1.5rem;
+  color: #203244;
+  cursor: pointer !important;
+
+  &:hover {
+    color: #936;
+  }
+}
+
+::ng-deep .p-confirm-dialog-message {
+  place-self: flex-start;
+}

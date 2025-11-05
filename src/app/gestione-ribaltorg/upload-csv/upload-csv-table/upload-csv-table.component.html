@@ -1,0 +1,145 @@
+<div class="containter">
+  <!--  -->
+  <p-table stripedRows
+    [style]="{ overflow: 'auto!important' }"
+    #dtTabellaUploadCsv
+    [value]="_res"
+    [columns]="_cols"
+    [lazy]="true"
+    (onLazyLoad)="handleEvent('onLazyLoad', $event)"
+    [paginator]="true"
+    [rows]="_rows"
+    [rowsPerPageOptions]="[15, 30, 45]"
+    [totalRecords]="_totalRecords"
+    [scrollable]="true"
+    scrollHeight="flex"
+  >
+    <ng-template pTemplate="caption"> Elenco importazioni </ng-template>
+    <ng-template
+      pTemplate="header"
+      let-columns
+    >
+      <tr>
+        <ng-template
+          ngFor
+          let-col
+          [ngForOf]="columns"
+        >
+          <th
+            *ngIf="col.field !== ''"
+            [ngStyle]="col.style"
+            [pSortableColumn]="col.field"
+          >
+            {{ col.header }}
+            <p-sortIcon [field]="col.field"></p-sortIcon>
+          </th>
+          <th
+            *ngIf="col.field == ''"
+            [ngStyle]="col.style"
+          >
+            {{ col.header }}
+          </th>
+        </ng-template>
+      </tr>
+      <tr>
+        <th
+          *ngFor="let col of columns"
+          [ngSwitch]="col.fieldType"
+          [style.width]="col.style?.width"
+          [style.maxWidth]="col.style?.maxWidth"
+        >
+          <p-columnFilter
+            *ngIf="col.header !== 'Data'"
+            type="text"
+            [field]="col.field"
+            [matchMode]="col.filterMatchMode"
+            [showMenu]="false"
+          >
+          </p-columnFilter>
+          <p-datepicker
+            #calGen
+            *ngIf="col.header === 'Data'"
+            [(ngModel)]="dataRange[col.field]"
+            placeholder="Scegli..."
+            [showButtonBar]="true"
+            
+            [showIcon]="false"
+            dateFormat="dd/mm/yy"
+            (onSelect)="onCalendarAction($event, col.field, 'select')"
+            (onClearClick)="onCalendarAction($event, col.field, 'clear'); handleChange($event, col.field)"
+            (onTodayClick)="onCalendarAction($event, col.field, 'today'); handleChange($event, col.field)"
+            appendTo="body"
+            selectionMode="range"
+            [readonlyInput]="true"
+            [pTooltip]="calendarTooltip(col.field)"
+            inputId="CalInput_{{ col.field }}"
+          >
+          </p-datepicker>
+        </th>
+      </tr>
+    </ng-template>
+    <ng-template
+      #tableRows
+      pTemplate="body"
+      let-rowData
+      let-columns="columns"
+    >
+      <tr class="riga-tablebody">
+        <td
+          *ngFor="let col of columns"
+          [ngStyle]="col.style"
+        >
+          <div *ngIf="col.header === 'Autore'">
+            {{ rowData.idPersona?.descrizione }}
+          </div>
+          <div *ngIf="col.header === 'Data'">
+            {{ rowData[col.field] | date: "EE d MMM y, H:mm" | titlecase }}
+          </div>
+          <div *ngIf="col.header === 'Azienda'">
+            {{ rowData.idAzienda?.descrizione }}
+          </div>
+          <div
+            *ngIf="
+              col.field != 'dataInserimentoRiga' &&
+              col.field != 'autore' &&
+              col.field != 'idAzienda' &&
+              col.field != 'path_csv_error'
+            "
+          >
+            {{ rowData[col.field] }}
+          </div>
+          <div *ngIf="col.header === 'Vedi'">
+            <a
+              style="cursor: pointer"
+              *ngIf="rowData[col.field] != null && !rowData[col.field].includes('/')"
+              (click)="
+                manageCsvErrorDownload(
+                  rowData[col.field],
+                  rowData['idAzienda']['id'],
+                  rowData['tipo'],
+                  rowData['idAzienda']['codice'],
+                  rowData['dataInserimentoRiga'],
+                  rowData['esito']
+                )
+              "
+              >CSV</a
+            >
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template
+      pTemplate="emptymessage"
+      let-columns
+    >
+      <tr style="height: 100%">
+        <td
+          [attr.colspan]="columns.length"
+          style="height: 100%; text-align: center; font-weight: bold"
+        >
+          Seleziona un'azienda, il tipo e scegli un file
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

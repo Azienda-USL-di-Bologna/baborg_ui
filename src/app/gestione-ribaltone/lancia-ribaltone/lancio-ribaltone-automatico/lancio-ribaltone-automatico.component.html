@@ -1,0 +1,35 @@
+<div class="switch-container">
+  <label class="label-attiva">Attiva/disattiva ribaltone automatico</label>
+  <p-toggleSwitch
+    name="Attiva/disattiva ribaltone automatico"
+    [ngModel]="isRibaltoneAttivo"
+    (onChange)="onSwitchAttivaDisattivaChange($event)"
+  />
+</div>
+<div class="common-fields-container">
+  <app-shared-components-ribaltone
+    [ribaltoneConf]="ribaltoneConf"
+    [showCodiciEnti]="true"
+    (ribaltoneConfChange)="onRibaltoneConfChange()"
+  />
+</div>
+<div class="buttons-container">
+  <button
+    type="button"
+    pButton
+    class="p-button-secondary"
+    (click)="annullaModifiche()"
+    [disabled]="!ciSonoModificheNonSalvate"
+    label="Annulla modifiche"
+  ></button>
+  <button
+    type="button"
+    pButton
+    (click)="clickSalva()"
+    [disabled]="!ciSonoModificheNonSalvate"
+    label="Salva Modifiche"
+    class="button-salva"
+  ></button>
+</div>
+
+<p-toast key="toastFeedback"></p-toast>

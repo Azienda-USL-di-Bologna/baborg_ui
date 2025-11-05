@@ -1,0 +1,60 @@
+:host {
+  height: 100%;
+}
+
+.uffici-container {
+  height: 100%;
+  //width: 100%;
+  display: flex;
+  flex: 1;
+  position: relative;
+  flex-direction: row;
+  margin-top: 0.313rem;
+  min-height: 0;
+  .content-left {
+    /*position: relative;*/
+    display: block;
+    max-width: 25rem;
+    min-width: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    // padding:
+    //flex-direction: column;
+  }
+  .content-right {
+    //padding-left: ;
+    // overflow-y: auto;
+    position: relative;
+    display: block;
+    overflow: hidden;
+    //display: flex;
+    // width: 100%;
+    // height: 100%;
+    flex: 1;
+    //flex-direction: row;
+  }
+  .slider {
+    position: relative;
+    cursor: w-resize;
+    border: solid 0.06rem grey;
+    width: 0.3rem;
+    border-top: none;
+    border-bottom: none;
+    height: 100%;
+    display: inline-block;
+    overflow: hidden;
+  }
+  .slider::before {
+    content: "";
+    border: dotted 0.13rem grey;
+    position: absolute;
+    left: 0;
+    width: 0rem;
+    height: 1.125rem;
+    //background-color: black;
+    // serve per centrarlo rispetto all'altezza del padre
+    top: 50%;
+    // serve per far si che sia centrato rispettto all'altezza di se stesso
+    transform: translateY(-50%);
+  }
+}

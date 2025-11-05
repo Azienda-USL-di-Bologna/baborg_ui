@@ -1,0 +1,85 @@
+import { Component, Input, OnInit } from "@angular/core";
+import { OperazioneRegistroCreazione, RegistroCreazione, RegistroCreazioneService, Titolo } from "@bds/internauta-model";
+import { FILTER_TYPES, FilterDefinition, FiltersAndSorts } from "@bds/next-sdr";
+import { Subscription } from "rxjs";
+
+import { Messaggi, TipiAlbero, TitolarioSharedService } from "../../titolario-shared.service";
+
+@Component({
+    selector: "app-convergenze-titolo",
+    templateUrl: "./convergenze-titolo.component.html",
+    styleUrls: ["./convergenze-titolo.component.scss"],
+    standalone: false
+})
+export class ConvergenzeTitoloComponent implements OnInit {
+  public titoliSuCuiConvergo: RegistroCreazione[] = [];
+  public subscriptions: Subscription[] = [];
+  private _selectedTitolo: Titolo;
+  private _readOnly: boolean = false;
+  private _tipoDettaglio: TipiAlbero = TipiAlbero.view;
+
+  constructor(
+    private registroCreazioneService: RegistroCreazioneService,
+    public titolarioSharedService: TitolarioSharedService
+  ) {}
+
+  ngOnInit(): void {}
+
+  @Input() set readOnly(readonly: boolean) {
+    this._readOnly = readonly;
+  }
+
+  get readOnly(): any {
+    return this._readOnly;
+  }
+
+  @Input() set tipoDettaglio(tipo: TipiAlbero) {
+    this._tipoDettaglio = tipo;
+  }
+
+  get tipoDettaglio(): TipiAlbero {
+    return this._tipoDettaglio;
+  }
+
+  @Input() set selectedTitolo(titolo: Titolo) {
+    this._selectedTitolo = titolo;
+    this.loadInitialData();
+  }
+
+  get selectedTitolo(): Titolo {
+    return this._selectedTitolo;
+  }
+
+  private loadInitialData(): void {
+    const filterAndSorts: FiltersAndSorts = new FiltersAndSorts();
+    if (this.tipoDettaglio == "build-corrente") {
+      filterAndSorts.addFilter(new FilterDefinition("idTitoloSorgente", FILTER_TYPES.not_string.equals, this.selectedTitolo.id));
+    } else if (this.tipoDettaglio == "build-bozza") {
+      filterAndSorts.addFilter(
+        new FilterDefinition("idTitoloDestinazione", FILTER_TYPES.not_string.equals, this.selectedTitolo.id)
+      );
+    }
+    filterAndSorts.addFilter(
+      new FilterDefinition("operazione", FILTER_TYPES.not_string.equals, OperazioneRegistroCreazione.CONVERGENZA)
+    );
+
+    this.registroCreazioneService
+      .getData("RegistroCreazioneWithIdTitoloDestinazioneAndIdTitoloSorgente", filterAndSorts)
+      .subscribe((res) => {
+        this.titoliSuCuiConvergo = [...res.results];
+        console.log(this.titoliSuCuiConvergo);
+      });
+  }
+
+  onClickEliminaConvergenza(item: RegistroCreazione) {
+    this.registroCreazioneService.deleteHttpCall(item.id).subscribe((res) => {
+      const i: number = this.titoliSuCuiConvergo.findIndex((registro) => registro.id == item.id);
+      this.titoliSuCuiConvergo.splice(i, 1);
+      this.titolarioSharedService.sendMessage(TipiAlbero.buildCorrente, Messaggi.refreshAlbero);
+    });
+  }
+  ngOnDestroy(): void {
+    this.subscriptions.forEach((s) => s.unsubscribe());
+    this.subscriptions = [];
+  }
+}

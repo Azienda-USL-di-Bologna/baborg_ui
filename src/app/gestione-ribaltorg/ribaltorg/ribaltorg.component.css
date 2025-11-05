@@ -1,0 +1,107 @@
+:host {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.container-ribaltorg {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  height: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+}
+/* ::ng-deep .prova .p-inputtext{
+    border: none !important;
+} */
+.ribaltorg-container {
+  display: flex;
+  flex: 1;
+  position: relative;
+  flex-direction: row;
+  margin-top: 0.313rem;
+  min-height: 0;
+  display: flex;
+  flex: 1;
+  padding: 0.313rem;
+  height: 100%;
+}
+
+.button-lancio {
+  width: 12.5rem;
+  margin: 0 auto;
+}
+.mail-box {
+  display: flex;
+  margin-top: 0.5rem;
+  align-items: center;
+}
+.mail-box-input {
+  flex-grow: 12;
+}
+.mail-box-pennetta {
+  text-align: center;
+  flex-grow: 1;
+  cursor: pointer;
+}
+.text-area-editing {
+  width: 100%;
+  height: 3.5rem;
+  resize: none;
+}
+
+/*  SPIACEVOLE GESTIONE DELL?ALTEZZA DELLA TABELLA DELLO STORICO DEI RIBALTONI */
+/* Si può probabilemnte fare di meglio. Ma non so come. */
+::ng-deep .ribaltorg-container .p-tabview.p-widget.p-widget-content.p-corner-all.p-tabview-top {
+  height: 100%;
+  width: 100%;
+}
+::ng-deep .ribaltorg-container .p-tabview-panels {
+  height: 100%;
+  overflow: hidden;
+}
+::ng-deep .ribaltorg-container .p-tabview-panel.p-widget-content.ng-star-inserted {
+  height: 100%;
+}
+::ng-deep .ribaltorg-container .flex {
+  height: 100%;
+}
+::ng-deep .ribaltorg-container .p-datatable.p-widget {
+  height: 100%;
+}
+::ng-deep .ribaltorg-container .i-table.p-widget {
+  height: 100%;
+}
+::ng-deep .ribaltorg-container .p-datatable-scrollable-wrapper.ng-star-inserted {
+  /* height: 100%; */
+}
+::ng-deep .ribaltorg-container .p-datatable-scrollable-view {
+  height: 100%;
+}
+::ng-deep .ribaltorg-container .p-datatable-scrollable-body {
+  max-height: initial !important;
+  height: 49vh !important;
+}
+@media screen and (min-height: 850px) {
+  ::ng-deep .ribaltorg-container .p-datatable-scrollable-body {
+    max-height: initial !important;
+    height: 57vh !important;
+  }
+}
+::ng-deep body .ribaltorg-container .p-tabview-panels {
+  /*border-bottom: none;*/
+}
+
+::ng-deep .ribaltorg-container p-tabview {
+  width: 100%;
+}
+::ng-deep .ribaltorg-container p-table {
+  width: 100%;
+}
+.disabled-style {
+  color: lightgray;
+}
+.p-justify-center {
+  display: flex;
+  justify-content: center;
+}

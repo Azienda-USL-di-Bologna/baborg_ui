@@ -1,0 +1,297 @@
+<p-dialog
+  [header]="'Delegati MatrInt ' + _aziendaSelezionata?.descrizione"
+  [(visible)]="_openDialogPermisionsDelegatesDialog"
+  [modal]="true"
+  [maximizable]="true"
+  [style]="{ width: '70vw', minWidth: '29.563rem', height: '60vw' }"
+  styleClass="dialog-delegati"
+  [closeOnEscape]="false"
+  [appendTo]="'body'"
+  (onHide)="handleOnHideEvent($event)"
+  >
+  <form
+    #formPermissionsDelegates="ngForm"
+    class="form-container"
+    >
+    <p-table stripedRows
+      [value]="oggettoneDelegati"
+      [scrollable]="true"
+      scrollHeight="flex"
+      class="permissions-delegates-table"
+      >
+      <!-- HEADER -->
+      <ng-template pTemplate="header">
+        <tr class="">
+          @if (!_isJustResponsabile) {
+            <th>
+              <p-autoComplete
+                appendTo="body"
+                name="responsabile"
+                [(ngModel)]="utenteResponsabileChosen"
+                [suggestions]="filteredUtentiResponsabili"
+                optionLabel="campoDaMostrare"
+                type="search"
+                [delay]="1500"
+                [style]="{ display: 'flex' }"
+                [inputStyle]="{ width: '100%' }"
+                placeholder="Scegli responsabile"
+                [minLength]="2"
+                emptyMessage="Nessun responsabile trovato"
+                (completeMethod)="handleEventResponsabile('completeMethod', $event)"
+                (onSelect)="handleEventResponsabile('onSelect', $event)"
+                (onClear)="handleEventResponsabile('onClear', $event)"
+                [forceSelection]="true"
+                >
+              </p-autoComplete>
+            </th>
+          }
+          <th>
+            <p-autoComplete
+              appendTo="body"
+              name="delegato"
+              [required]="true"
+              [(ngModel)]="utenteDelegatoChosen"
+              [suggestions]="filteredUtentiDelegati"
+              optionLabel="campoDaMostrare"
+              type="search"
+              [delay]="1500"
+              placeholder="Scegli delegato"
+              [style]="{ display: 'flex' }"
+              [inputStyle]="{ width: '100%' }"
+              [minLength]="2"
+              emptyMessage="Nessun utente trovato"
+              (completeMethod)="handleEventDelegato('completeMethod', $event)"
+              (onSelect)="handleEventDelegato('onSelect', $event)"
+              (onClear)="handleEventDelegato('onClear', $event)"
+              [forceSelection]="true"
+              >
+            </p-autoComplete>
+          </th>
+
+          <th class="">
+            <p-datepicker
+              [disabled]="true"
+              [showIcon]="true"
+              name="dataInizio"
+              [(ngModel)]="today"
+              [required]="true"
+              [showButtonBar]="true"
+              yearRange="1000:4000"
+              dateFormat="dd/mm/yy"
+              [minDate]="today"
+              [defaultDate]="today"
+              
+              [hideOnDateTimeSelect]="true"
+              [disabled]="false"
+              [style]="{ display: 'flex' }"
+              [inputStyle]="{ width: '100%' }"
+              appendTo="body"
+              placeholder="Data inizio permesso"
+              tooltipPosition="top"
+              [readonlyInput]="true"
+              pTooltip="Permesso dal"
+              >
+            </p-datepicker>
+          </th>
+
+          <th>
+            <p-datepicker
+              [showIcon]="true"
+              name="dataFine"
+              ngModel
+              [showButtonBar]="true"
+              yearRange="1000:4000"
+              dateFormat="dd/mm/yy"
+              
+              [hideOnDateTimeSelect]="true"
+              [disabled]="false"
+              [style]="{ display: 'flex' }"
+              [inputStyle]="{ width: '100%' }"
+              appendTo="body"
+              placeholder="Data fine permesso"
+              tooltipPosition="top"
+              [readonlyInput]="true"
+              pTooltip="Permesso fino al"
+              >
+            </p-datepicker>
+          </th>
+
+          <th class="width7em">
+            <button
+              pButton
+              type="button"
+              pTooltip="Aggiungi permesso"
+              icon="pi pi-plus-circle"
+              [disabled]="!formPermissionsDelegates.valid"
+              (click)="aggiungiDelegato(formPermissionsDelegates)"
+            ></button>
+          </th>
+        </tr>
+
+        <tr class="">
+          @if (!_isJustResponsabile) {
+            <th
+              class=""
+              >
+              Responsabile
+            </th>
+          }
+          <th>Delegato</th>
+          <th class="">Data inizio</th>
+          <th>Data fine</th>
+          <th class="width7em"></th>
+        </tr>
+      </ng-template>
+
+      <!-- BODY -->
+      <ng-template
+        pTemplate="body"
+        let-rowData
+        let-editing="editing"
+        let-ri="rowIndex"
+        >
+        <tr>
+          @if (!_isJustResponsabile) {
+            <td>
+              {{ rowData.oggetto.descrizione }}
+            </td>
+          }
+          <td>
+            {{ rowData.soggetto.descrizione }}
+          </td>
+          <td>
+            {{ rowData.categorie[0].permessi[0].attivo_dal | date: "dd/MM/yyyy" }}
+          </td>
+          <td>
+            {{ rowData.categorie[0].permessi[0].attivo_al | date: "dd/MM/yyyy" }}
+          </td>
+          <!-- <td pEditableColumn>
+          <p-cellEditor>
+            <ng-template pTemplate="input">
+              <p-autoComplete appendTo="body"
+                [required]="true"
+                [ngModelOptions]="{standalone: true}"
+                [(ngModel)]="rowData.responsabile"
+                [suggestions]="filteredUtentiResponsabili"
+                optionLabel="campoDaMostrare"
+                [delay]=1500
+                type="search"
+                placeholder="Scegli delegato"
+                [style]="{'display':'flex'}"
+                [inputStyle]="{'width':'100%'}"
+                minLength="2"
+                [dropdown]="true"
+                emptyMessage="Nessun utente trovato"
+                (completeMethod)="handleEventResponsabile('completeMethod', $event)"
+                (onSelect)="handleEventResponsabile('onSelect', $event)"
+                (onClear)="handleEventResponsabile('onClear', $event)"
+                [forceSelection]="true">
+              </p-autoComplete>
+            </ng-template>
+            <ng-template pTemplate="output">
+              {{rowData.responsabile?.idUtente.idPersona.descrizione}}
+            </ng-template>
+          </p-cellEditor>
+        </td> -->
+
+        <!-- <td class="" pEditableColumn>
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <p-autoComplete appendTo="body"
+              [required]="true"
+              [ngModelOptions]="{standalone: true}"
+              [(ngModel)]="rowData.delegato"
+              [suggestions]="filteredUtentiDelegati"
+              optionLabel="campoDaMostrare"
+              [delay]=1500
+              type="search"
+              placeholder="Scegli delegato"
+              [style]="{'display':'flex'}"
+              [inputStyle]="{'width':'100%'}"
+              minLength="2"
+              [dropdown]="true"
+              emptyMessage="Nessun utente trovato"
+              (completeMethod)="handleEventDelegato('completeMethod', $event)"
+              (onSelect)="handleEventDelegato('onSelect', $event)"
+              (onClear)="handleEventDelegato('onClear', $event)"
+              [forceSelection]="true">
+            </p-autoComplete>
+          </ng-template>
+          <ng-template pTemplate="output">
+            {{rowData.delegato?.idUtente.idPersona.descrizione}}
+          </ng-template>
+        </p-cellEditor>
+      </td> -->
+
+      <!-- <td class="text-align-center" pEditableColumn>
+      <p-cellEditor>
+        <ng-template pTemplate="input">
+          <p-datepicker
+            [showIcon]="true"
+            [(ngModel)]="rowData.dataInizio"
+            [ngModelOptions]="{standalone: true}"
+            [monthNavigator]="true"
+            [yearNavigator]="true"
+            [showButtonBar]="true"
+            yearRange="1000:4000"
+            dateFormat="dd/mm/yy"
+            
+            [hideOnDateTimeSelect]="true"
+            [disabled]="false"
+            [style]="{'display':'flex'}"
+            [inputStyle]="{'width':'100%'}"
+            appendTo="body"
+            placeholder="Data Inizio"
+            [readonlyInput]="true"
+            pTooltip="Data inizio permesso">
+          </p-datepicker>
+        </ng-template>
+        <ng-template pTemplate="output">
+          {{rowData.dataInizio | date}}
+        </ng-template>
+      </p-cellEditor>
+    </td> -->
+
+    <!-- <td class="text-align-center" pEditableColumn>
+    <p-cellEditor>
+      <ng-template pTemplate="input">
+        <p-datepicker
+          [showIcon]="true"
+          [(ngModel)]="rowData.dataFine"
+          [ngModelOptions]="{standalone: true}"
+          [monthNavigator]="true"
+          [yearNavigator]="true"
+          [showButtonBar]="true"
+          yearRange="1000:4000"
+          dateFormat="dd/mm/yy"
+          
+          [hideOnDateTimeSelect]="true"
+          [disabled]="false"
+          [style]="{'display':'flex'}"
+          [inputStyle]="{'width':'100%'}"
+          appendTo="body"
+          placeholder="Data fine"
+          [readonlyInput]="true"
+          pTooltip="Data fine permesso">
+        </p-datepicker>
+      </ng-template>
+      <ng-template pTemplate="output">
+        {{rowData.dataFine | date}}
+      </ng-template>
+    </p-cellEditor>
+  </td> -->
+
+  <td class="text-align-center width7em">
+    <button
+      pButton
+      type="button"
+      icon="pi pi-trash"
+      (click)="rimuoviDelegato(rowData)"
+    ></button>
+  </td>
+</tr>
+</ng-template>
+</p-table>
+</form>
+
+</p-dialog>

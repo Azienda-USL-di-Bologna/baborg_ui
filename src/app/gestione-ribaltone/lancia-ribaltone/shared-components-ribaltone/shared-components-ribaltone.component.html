@@ -1,0 +1,148 @@
+<!-- Checkbox Fonte-->
+<div class="element-container">
+  <label class="label">Fonte:</label>
+  <div class="fonti-list">
+    <!-- <div
+    *ngFor="let fonte of fontiList"
+    class="flex items-center"
+    >
+    <p-checkbox
+      [inputId]="'fonte-' + fonte.id"
+      name="fonti"
+      [value]="fonte"
+      [binary]="true"
+      [ngModel]="fonte.id === _idSelectedFonte"
+      />
+    </div> -->
+    @for (fonte of fontiList; track fonte) {
+      <div
+        class="field-checkbox"
+        >
+        <p-radiobutton
+          [inputId]="fonte.id"
+          name="fonti"
+          [value]="fonte"
+          [(ngModel)]="selectedFonte"
+          />
+          <label
+            [for]="fonte.id"
+            class="ml-2"
+            >
+            {{ fonte.fonte }}
+          </label>
+        </div>
+      }
+    </div>
+  </div>
+  <!--Autocomplete Codici Enti-->
+  @if(showCodiciEnti){
+    <div class="element-container">
+      <label class="label">Codici enti:</label>
+      <p-autocomplete
+        [(ngModel)]="selectedCodiciEnti"
+        multiple
+        fluid
+        [typeahead]="false"
+        placeholder="Scrivi un codice e premi 'invio'.."
+        />
+      </div>
+    }
+    <!--Utenti da notificare-->
+    <div class="element-container">
+      <label class="label"><i class="pi pi-users label-icon"></i>Persone a cui notificare l'avvenuto ribaltone:</label>
+      <lib-users-multiple-autocomplete
+        class="autocomplete-utenti"
+        [utentiIniziali]="utentiStrutturaIniziali"
+        [azienda]="azienda"
+        [showPool]="false"
+        [showOnlyUser]="true"
+        (utenteStrutturaSelezionatoEmit)="onUtenteStrutturaSelected($event)"
+        [dataOrganigrammaMode]="dataOrganigrammaMode"
+        />
+      </div>
+      <!-- Emails da notificare-->
+      <div class="element-container">
+        <label class="label"><i class="pi pi-envelope label-icon"></i>Indirizzi e-mail da notificare:</label>
+        <p-autocomplete
+          [(ngModel)]="selectedIndirizziMailDaNotificare"
+          multiple
+          fluid
+          [typeahead]="false"
+          placeholder="Scrivi un indirizzo e-mail e premi 'invio'.."
+          />
+        </div>
+
+        <!-- Tolleranze sliders -->
+        @if (isLoggedUserSD) {
+          <div class="flex">
+            <div class="section-slider-container">
+              <div class="element-slider-container">
+                <label class="label">% Tolleranza Anagrafiche</label>
+                <div class="slider-row">
+                  <p-slider
+                    [(ngModel)]="ribaltoneConf.tolleranzaAnagrafica"
+                    (onSlideEnd)="onChangeRibaltoneConf()"
+                    class="w-full slider-element"
+                    />
+                    <input
+                      type="text"
+                      pInputText
+                      [(ngModel)]="ribaltoneConf.tolleranzaAnagrafica"
+                      class="w-full mb-4 percent-element"
+                      />
+                    </div>
+                  </div>
+                  <div class="element-slider-container">
+                    <label class="label">% Tolleranza Trasformazioni</label>
+                    <div class="slider-row">
+                      <p-slider
+                        [(ngModel)]="ribaltoneConf.tolleranzaTrasformazioni"
+                        class="w-full slider-element"
+                        (onSlideEnd)="onChangeRibaltoneConf()"
+                        />
+                        <input
+                          type="text"
+                          pInputText
+                          [(ngModel)]="ribaltoneConf.tolleranzaTrasformazioni"
+                          class="w-full mb-4 percent-element"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <p-divider layout="vertical" />
+                    <div class="section-slider-container">
+                      <div class="element-slider-container">
+                        <label class="label">% Tolleranza Appartenenti</label>
+                        <div class="slider-row">
+                          <p-slider
+                            [(ngModel)]="ribaltoneConf.tolleranzaAppartenenti"
+                            class="w-full slider-element"
+                            (onSlideEnd)="onChangeRibaltoneConf()"
+                            />
+                            <input
+                              type="text"
+                              pInputText
+                              [(ngModel)]="ribaltoneConf.tolleranzaAppartenenti"
+                              class="w-full mb-4 percent-element"
+                              />
+                            </div>
+                          </div>
+                          <div class="element-slider-container">
+                            <label class="label">% Tolleranza Strutture</label>
+                            <div class="slider-row">
+                              <p-slider
+                                [(ngModel)]="ribaltoneConf.tolleranzaStrutture"
+                                class="w-full slider-element"
+                                (onSlideEnd)="onChangeRibaltoneConf()"
+                                />
+                                <input
+                                  type="text"
+                                  pInputText
+                                  [(ngModel)]="ribaltoneConf.tolleranzaStrutture"
+                                  class="w-full mb-4 percent-element"
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        }

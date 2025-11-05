@@ -1,0 +1,25 @@
+<div class="caption">
+  <div class="azienda-filter">
+    <label for="combo-aziende">Azienda</label>
+    <app-combo-aziende
+      id="combo-aziende"
+      [(azienda)]="aziendaSelezionata"
+      (aziendaChange)="aziendaSelezionataRecived($event)"
+      [filterByRole]="true"
+      [readonly]="true"
+      [idAziendeSceglibili]="idAziendeSceglibili"
+    >
+    </app-combo-aziende>
+  </div>
+  <div class="button-container">
+    <p-selectButton
+      class="tabs"
+      [options]="selectButtonItems"
+      [(ngModel)]="selectedButtonItem"
+      optionLabel="label"
+      (onOptionClick)="onSelectButtonItemSelection($event)"
+    >
+    </p-selectButton>
+  </div>
+</div>
+<router-outlet></router-outlet>

@@ -1,0 +1,52 @@
+<div class="flex-father container-tabella-associa-pec-strutture-wrapper">
+  <div class="header">
+    <div class="struttura-selezionata-container">
+      @if (_aziendaAndStruttura) {
+        <strong
+          class="struttura-selezionata"
+          >
+          {{ _strutturaSelezionata?.nome }}
+        </strong>
+      }
+    </div>
+    <div class="up-buttons">
+      @if (_aziendaAndStruttura) {
+        <button
+          pButton
+          icon="pi pi-plus"
+          (click)="_tabAssPecStr.nuovaAssociazione()"
+          class="buttons"
+          label="Associa nuova PEC"
+          pTooltip="Associa una nuova Pec alla Struttura"
+        ></button>
+      }
+      @if (
+        (loginService.loggedUser$ | async).hasRole(_CODICI_RUOLO.CI) ||
+        (loginService.loggedUser$ | async).hasRole(_CODICI_RUOLO.CA)
+        ) {
+        <button
+          pButton
+          label="Anagrafe delle PEC"
+          pTooltip="Apri Anagrafe delle PEC"
+          routerLink="/anagrafe-pec"
+          routerLinkActive="active"
+          class="buttons"
+        ></button>
+      }
+      <!--       <button *ngIf="(loginService.loggedUser$|async).hasRole(_CODICI_RUOLO.CI)"
+      pButton label="Anagrafe delle PEC"
+      pTooltip="Apri Anagrafe delle PEC" class="bds-button" routerLink="/anagrafe-pec" routerLinkActive="active">
+    </button> -->
+    </div>
+  </div>
+
+  <div class="container-pec flex-child">
+    <app-tabella-associa-pec-strutture
+      #tabAssPecStr
+      class="p-col-12"
+      [aziendaAndStruttura]="_aziendaAndStruttura"
+      style="height: 100%"
+      >
+    </app-tabella-associa-pec-strutture>
+  </div>
+</div>

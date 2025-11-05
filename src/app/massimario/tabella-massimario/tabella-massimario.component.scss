@@ -1,0 +1,16 @@
+:host ::ng-deep p-table {
+  height: 100%;
+
+  .p-autocomplete-token {
+    //background-color: #203142 !important;
+    //color: #f4f4f4 !important;
+  }
+
+  .riga-massimario {
+    height: 4.563rem !important;
+  }
+
+  .p-datatable .p-datatable-scrollable-wrapper .p-datatable-scrollable-body {
+    max-height: initial !important;
+  }
+}

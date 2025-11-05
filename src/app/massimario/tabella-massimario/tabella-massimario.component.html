@@ -1,0 +1,133 @@
+<p-table stripedRows
+  [style]="{ overflow: 'auto!important' }"
+  #dtTabellaMassimario
+  [value]="_res"
+  [columns]="_cols"
+  [lazy]="true"
+  (onLazyLoad)="handleEvent('onLazyLoad', $event)"
+  [paginator]="true"
+  [rows]="_rows"
+  [rowsPerPageOptions]="[10, 20, 30]"
+  [totalRecords]="_totalRecords"
+  [scrollable]="true"
+  scrollHeight="flex"
+  >
+  <ng-template
+    pTemplate="header"
+    let-columns
+    >
+    <tr>
+      @for (col of columns; track col) {
+        @if (col.field == 'nome') {
+          <th
+            [pSortableColumn]="col.field"
+            >
+            {{ col.header }}
+            <p-sortIcon [field]="col.field"></p-sortIcon>
+          </th>
+        }
+        @if (col.field !== 'nome') {
+          <th
+            [ngStyle]="col.style"
+            >
+            {{ col.header }}
+          </th>
+        }
+      }
+    </tr>
+    <tr>
+      @for (col of columns; track col) {
+        @if (col.field !== 'titoli') {
+          <th
+            [ngStyle]="col.style"
+            >
+            <input
+              pInputText
+              attr.aria-label="Colonnna {{ col.header }}"
+              type="text"
+              (input)="dtTabellaMassimario.filter($event.target['value'].trim(), col.field, col.filterMatchMode)"
+              style="width: 100%"
+              />
+            </th>
+          }
+          @if (col.field === 'titoli') {
+            <th
+              [ngStyle]="col.style"
+              >
+              <p-autoComplete
+                [(ngModel)]="titleFilterModel"
+                optionLabel="classificazione"
+                [suggestions]="resultTitoli"
+                appendTo="body"
+                (completeMethod)="searchTitoli($event)"
+                (onSelect)="onSelectFilter($event)"
+                (onClear)="onUnselectFilter($event)"
+                >
+                <ng-template
+                  let-value
+                  pTemplate="item"
+                  >
+                  <span>[{{ value.classificazione }}] {{ value.nome }}</span>
+                </ng-template>
+              </p-autoComplete>
+            </th>
+          }
+        }
+      </tr>
+    </ng-template>
+    <ng-template
+      pTemplate="body"
+      let-rowData
+      let-columns="columns"
+      >
+      <tr class="riga-massimario">
+        @for (col of columns; track col) {
+          <td
+            [ngStyle]="col.style"
+            >
+            @if (col.field != 'titoli') {
+              <div>
+                {{ rowData[col.field] }}
+              </div>
+            }
+            @if (col.field == 'titoli') {
+              <div>
+                <p-autoComplete
+                  [(ngModel)]="rowData.massimarioTitoliList"
+                  optionLabel="idTitolo.classificazione"
+                  [multiple]="true"
+                  appendTo="body"
+                  [suggestions]="resultMassimarioTitoli"
+                  (completeMethod)="searchMassimarioTitoli($event)"
+                  (onSelect)="onSelectSave($event, rowData)"
+                  (onUnselect)="onUnselectSave($event, rowData)"
+                  >
+                  <ng-template
+                    let-value
+                    pTemplate="item"
+                    >
+                    <span>[{{ value.idTitolo.classificazione }}] {{ value.idTitolo.nome }}</span>
+                  </ng-template>
+                </p-autoComplete>
+              </div>
+            }
+          </td>
+        }
+      </tr>
+    </ng-template>
+    <ng-template
+      pTemplate="emptymessage"
+      let-columns
+      >
+      <tr style="height: 100%">
+        <td
+          [attr.colspan]="columns.length"
+          style="height: 100%; text-align: center; font-weight: bold"
+          >
+          Seleziona un'azienda per visualizzare il massimario
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <p-toast></p-toast>

@@ -1,0 +1,49 @@
+<p-table stripedRows
+  dataKey="id"
+  editMode="row"
+  [value]="titoliSuCuiConvergo"
+  [scrollable]="true"
+  scrollHeight="flex"
+  class="table-convergenze"
+  >
+  <!--CAPTION-->
+  <ng-template
+    class="convergenze-caption-container"
+    pTemplate="caption"
+    >
+    @if(tipoDettaglio == 'build-corrente'){
+      <label>Convergerà sul titolo</label>} @else if(tipoDettaglio == 'build-bozza') {
+      <label>Convergeranno qui i seguenti titoli</label>}
+    </ng-template>
+    <!--ELENCO TITOLI SU CUI CONVERGERA'-->
+    <ng-template
+      pTemplate="body"
+      let-convergenza
+      let-ri="rowIndex"
+      >
+      <tr>
+        <td class="nome-column">
+          <div class="item-container">
+            @if(tipoDettaglio == 'build-corrente'){
+              <div>[{{ convergenza.idTitoloDestinazione.classificazione }}] {{ convergenza.idTitoloDestinazione.nome }}</div>
+            } @else if(tipoDettaglio == 'build-bozza') {
+              <div>[{{ convergenza.idTitoloSorgente.classificazione }}] {{ convergenza.idTitoloSorgente.nome }}</div>
+            }
+            @if (!readOnly) {
+              <i
+                pTooltip="Elimina"
+                tooltipPosition="bottom"
+                (click)="onClickEliminaConvergenza(convergenza)"
+                class="pi pi-trash delete-icon"
+              ></i>
+            }
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="1">Nessuna convergenza</td>
+      </tr>
+    </ng-template>
+  </p-table>

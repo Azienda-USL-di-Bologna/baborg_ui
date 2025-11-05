@@ -1,0 +1,185 @@
+<div class="card">
+  <p-table #dt
+    [value]="unlockedPersone"
+    dataKey="id"
+    stripedRows
+    [frozenValue]="lockedPersone"
+    [scrollable]="true"
+    [rows]="20"
+    [lazy]="true"
+    (onLazyLoad)="loadData($event)"
+    [lazyLoadOnInit]="false"
+    [loading]="loading">
+    <!-- Intestazione tabella -->
+    <ng-template #header>
+      <tr class="">
+        <th></th> <!-- Colonna expand -->
+        <th>Utente</th>
+        <th class="aziende-column">Aziende</th>
+        @for (ruolo of ruoli; track ruolo) {
+          <th
+            class="ruolo-column text-center!"
+            [pTooltip]="ruolo.nome">
+            {{ ruolo.nomeBreve }}
+          </th>
+        }
+        <th></th>
+      </tr>
+      <tr class="">
+        <th></th> <!-- Colonna expand -->
+        <th>
+          <p-columnFilter
+            #colfilterutente
+            type="text"
+            field="descToSearch"
+            [showMenu]="false"
+            placeholder="Cerca utente"
+            >
+          </p-columnFilter>
+        </th>
+        <th class="aziende-column">
+          <p-columnFilter
+            #columnFilterAzienda
+            field="idAziende"
+            [showMenu]="false"
+            >
+            <ng-template
+              pTemplate="filter"
+              let-value
+              let-filter="filterCallback"
+              >
+              <p-select
+                #dropdownAzienda
+                [options]="aziendeFiltrabili"
+                [ngModel]="value"
+                (onChange)="filter($event.value)"
+                optionValue="value"
+                optionLabel="label"
+                appendTo="body"
+                [showClear]="true"
+                placeholder="Filtra per azienda"
+                >
+              </p-select>
+            </ng-template>
+          </p-columnFilter>
+        </th>
+        @for (ruolo of ruoli; track ruolo) {
+          <th class="ruolo-column text-center!"></th>
+        }
+        <th></th>
+      </tr>
+    </ng-template>
+
+    <ng-template #frozenbody let-persona let-index="rowIndex" let-expanded="expanded">
+      <tr class="font-bold riga-bloccata">
+        <td>
+          <p-button type="button" pRipple [pRowToggler]="persona" [text]="true" [rounded]="true" [plain]="true" [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'" />
+        </td>
+        <td>{{ persona.descrizione }}</td>
+        <td class="aziende-column flex gap-1 flex-wrap">
+          @for (azienda of persona.aziende; track azienda.id; ) {
+            <p-chip [label]="azienda.nome" />
+          }
+        </td>
+        @for (ruolo of ruoli; track ruolo) {
+          <td class="ruolo-column text-center!">
+            <p-checkbox
+              [(ngModel)]="persona.rolesStateSummaryMap[ruolo.nomeBreve]"
+              [binary]="true"
+              [indeterminate]="persona.rolesStateSummaryMap[ruolo.nomeBreve] === 'indeterminate'"
+              (onChange)="toggleRuoloInRiga(persona, ruolo, $event)"
+              [disabled]="!loggedUserRolesSummaryManager[ruolo.nomeBreve] || (persona.id === idPersonaLoggeduser && nomiRuoliCheDannoPoteri.includes(ruolo.nomeBreve))" />
+              <!-- -->
+            </td>
+          }
+          <td>
+            <button pButton pRipple type="button" [icon]="'pi pi-star-fill'"
+              (click)="toggleLock(persona, true, index)"
+              size="small"
+              text
+              pTooltip="Sblocca la riga">
+            </button>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-persona let-expanded="expanded" let-dt="dt" let-index="rowIndex">
+        <tr class="">
+          <td>
+            <p-button type="button" pRipple [pRowToggler]="persona" [text]="true" [rounded]="true" [plain]="true" [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'" />
+          </td>
+          <td>{{ persona.descrizione }}</td>
+          <td class="aziende-column flex gap-1 flex-wrap">
+            @for (azienda of persona.aziende; track azienda.id; ) {
+              <p-chip [label]="azienda.nome" />
+            }
+          </td>
+          @for (ruolo of ruoli; track ruolo) {
+            <td class="ruolo-column text-center!">
+              <p-checkbox
+                [(ngModel)]="persona.rolesStateSummaryMap[ruolo.nomeBreve]"
+                [binary]="true"
+                [indeterminate]="persona.rolesStateSummaryMap[ruolo.nomeBreve] === 'indeterminate'"
+                (onChange)="toggleRuoloInRiga(persona, ruolo, $event)"
+                [disabled]="!loggedUserRolesSummaryManager[ruolo.nomeBreve] || (persona.id === idPersonaLoggeduser && nomiRuoliCheDannoPoteri.includes(ruolo.nomeBreve))" />
+                <!--  || (persona.id === idPersonaLoggeduser && !loggedUserRolesSummaryManager['SD']) -->
+              </td>
+            }
+            <td>
+              <button pButton pRipple type="button" [icon]="'pi pi-star'" [disabled]="lockedPersone.length >= 2"
+                (click)="toggleLock(persona, false, index)"
+                size="small"
+                text
+                pTooltip="Blocca la riga in alto">
+              </button>
+            </td>
+          </tr>
+        </ng-template>
+
+        <!-- Espansione della riga -->
+        <ng-template #expandedrow let-persona>
+          <tr class="p-4">
+            <td></td>
+            <td></td>
+            <td [attr.colspan]="1 + ruoli.length" class="px-0!">
+              <!-- <h3 class="text-lg font-semibold mb-2 text-blue-800">Ruoli aziendali</h3> -->
+              <p-table [value]="persona.utenteList">
+                <!-- <ng-template pTemplate="header">
+                <tr class="bg-blue-100">
+                  <th>Azienda</th>
+                  @for (ruolo of ruoliAziendali; track ruolo.id;) {
+                    <th class="text-center!" [pTooltip]="ruolo.nome">{{ ruolo.nomeBreve }}</th>
+                  }
+                </tr>
+              </ng-template> -->
+              <ng-template pTemplate="body" let-utente>
+                <tr>
+                  <td class="text-right!">{{ utente.idAzienda.nome }}</td>
+                  @for (ruolo of ruoli; track ruolo.id;) {
+                    <td class="ruolo-column text-center!">
+                      @if (ruolo.superAziendale) {
+                        <p-checkbox
+                          [(ngModel)]="persona.rolesStateSummaryMap[ruolo.nomeBreve]"
+                          [binary]="true"
+                          disabled />
+                        }
+                        @else {
+                        <p-checkbox
+                          [(ngModel)]="utente.rolesStateMap[ruolo.nomeBreve]"
+                          [binary]="true"
+                          (onChange)="onRuoloAziendaleChange(persona, utente, ruolo, $event)"
+                          [disabled]="!loggedUserRolesAziendaManager[utente.idAzienda.id][ruolo.nomeBreve] || (persona.id === idPersonaLoggeduser && nomiRuoliCheDannoPoteri.includes(ruolo.nomeBreve))" />
+                          <!--  || (persona.id === idPersonaLoggeduser && !loggedUserRolesSummaryManager['SD']) -->
+                        }
+                      </td>
+                    }
+                  </tr>
+                </ng-template>
+              </p-table>
+            </td>
+            <td></td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    <p-toast />

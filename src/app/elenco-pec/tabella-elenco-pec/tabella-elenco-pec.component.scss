@@ -1,0 +1,148 @@
+.container-tabella-elenco-pec {
+  /*   flex-direction: column;
+  display: flex;
+  height: 100%;
+  overflow: hidden; */
+
+  .box-bottoni-up {
+    //flex: 1 1 0;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    width: 100%;
+    //height: 100%;
+
+    .right-side-buttons-container {
+      display: flex;
+      flex-direction: row;
+      padding: 1rem;
+    }
+
+    .left-side-buttons-container {
+      padding: 1rem;
+    }
+  }
+
+  .table {
+    //flex: 1 1 0;
+    // min-height: 0;
+    // height: 100%;
+  }
+
+  .title {
+    text-align: center;
+    margin-bottom: 0;
+    padding: 0;
+  }
+}
+
+.attiva-column {
+  text-align: center;
+}
+
+.gestori-column {
+  //min-width: 30rem;
+}
+
+.box-item {
+  /* display: flex;
+  flex-direction: row; */
+
+  label {
+    /* display: block;
+    width: 18rem; */
+  }
+}
+
+.up-buttons {
+  margin-right: 0.625rem;
+}
+
+@keyframes ui-progress-spinner-color {
+  100%,
+  0% {
+    stroke: #993366;
+  }
+
+  40% {
+    stroke: #d072a1;
+  }
+
+  66% {
+    stroke: #88a7c5;
+  }
+
+  80%,
+  90% {
+    stroke: #203142;
+  }
+}
+
+:host ::ng-deep .header {
+  width: 9.375rem;
+  text-align: center;
+}
+
+.trasmetti-a-figlie-column {
+  text-align: center !important;
+}
+
+::ng-deep .gestori-pec-dialog .p-dialog-content.p-widget-content {
+  height: 100%;
+}
+
+::ng-deep .bds .p-select {
+  width: 100% !important;
+}
+
+.w-100x {
+  width: 100%;
+}
+
+.clTable {
+  display: flex;
+  flex-flow: column;
+}
+
+::ng-deep .pec-detail-dialog {
+  width: 63rem;
+
+  .main-box {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+
+    .col-6 {
+      width: 50%;
+      padding: 0.5rem;
+
+      .password-item {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+      }
+    }
+  }
+}
+
+::ng-deep .pec-dialog {
+  width: 62.5rem;
+}
+
+::ng-deep .pec-dialog .p-dialog-content.p-widget-content {
+  height: 100%;
+}
+
+::ng-deep #toggle-show-hide-button > span:first-child {
+  font-size: 1.313rem;
+  width: 100%;
+}
+
+::ng-deep .p-inputtext {
+  width: 100% !important;
+}
+
+::ng-deep .p-autocomplete {
+  width: 100%;
+}

@@ -1,0 +1,285 @@
+<p-table stripedRows
+  #dtAssociazioni
+  [value]="elencoPecStruttura"
+  [columns]="_cols"
+  [rowsPerPageOptions]="[5, 8, 10, 15, 20]"
+  [lazy]="true"
+  [rows]="100"
+  [scrollable]="true"
+  scrollHeight="flex"
+  scrollDirection="vertical"
+  (onLazyLoad)="loadData()"
+  *ngIf="_strutturaSelezionata"
+>
+  <!--TEMPLATE PER HEADERS-->
+  <ng-template
+    pTemplate="header"
+    let-columns
+  >
+    <tr>
+      <th
+        *ngFor="let col of columns"
+        [style.width]="col.style?.width"
+        [style.minWidth]="col.style?.minWidth"
+        [style.maxWidth]="col.style?.width"
+      >
+        {{ col.header }}
+      </th>
+      <th
+        [style.width]="'5rem'"
+        [style.maxWidth]="'5rem'"
+      ></th>
+      <th
+        [style.width]="'5rem'"
+        [style.maxWidth]="'5rem'"
+      ></th>
+    </tr>
+  </ng-template>
+
+  <!--TEMPLATE PER BODY-->
+  <ng-template
+    pTemplate="body"
+    let-rowData
+    let-columns="columns"
+  >
+    <tr [pSelectableRow]="rowData">
+      <td
+        *ngFor="let col of columns"
+        [style.width]="col.style?.width"
+        [style.maxWidth]="col.style?.width"
+        [style.textAlign]="col.style?.textAlign"
+        [style.minWidth]="col.style?.minWidth"
+      >
+        <div
+          *ngIf="
+            col.field !== 'permessi.principale' &&
+            col.field !== 'permessi.propaga_soggetto' &&
+            col.field !== 'gestori' &&
+            col.field !== 'indirizzo' &&
+            col.field !== 'attiva'
+          "
+        ></div>
+        <div *ngIf="col.field === 'indirizzo'">
+          <a
+            (click)="apriPecStrutture(rowData)"
+            style="cursor: pointer"
+          >
+            {{ rowData.indirizzo }}
+          </a>
+        </div>
+        <div *ngIf="col.field === 'attiva'">
+          <p-checkbox
+            [ngModel]="rowData.attiva"
+            [disabled]="true"
+            [binary]="true"
+          >
+          </p-checkbox>
+        </div>
+        <div *ngIf="col.field === 'permessi.principale'">
+          <p-checkbox
+            [ngModel]="buildPermessiPrincipale(rowData)"
+            [disabled]="true"
+            [binary]="true"
+          >
+          </p-checkbox>
+        </div>
+        <div
+          *ngIf="col.field === 'permessi.propaga_soggetto'"
+          [pTooltip]="buildPermessiPropagaSoggetto(rowData, true)"
+        >
+          <div>{{ buildPermessiPropagaSoggetto(rowData) }}</div>
+        </div>
+        <div *ngIf="col.field === 'gestori'">
+          <a
+            (click)="apriGestoriPec(rowData)"
+            style="cursor: pointer"
+          >
+            {{ buildGestori(rowData) }}
+          </a>
+        </div>
+      </td>
+      <td
+        [style.width]="'5rem'"
+        [style.maxWidth]="'5rem'"
+        style="width: 3.125rem; padding: 0.388rem"
+      >
+        <button
+          pButton
+          type="button"
+          icon="pi pi-pencil"
+          (click)="editaAssociazione(rowData)"
+          pTooltip="Edita associazione"
+          class="bds-button"
+          [disabled]="rowData.permessi[0]?.categorie[0]?.permessi[0]?.virtuale"
+        ></button>
+      </td>
+      <td
+        [style.width]="'5rem'"
+        [style.maxWidth]="'5rem'"
+        style="width: 3.125rem; padding: 0.388rem"
+      >
+        <button
+          pButton
+          type="button"
+          icon="pi pi-trash"
+          (click)="eliminaAssociazione(rowData)"
+          pTooltip="Elimina associazione"
+          class="bds-button"
+          [disabled]="rowData.permessi[0]?.categorie[0]?.permessi[0]?.virtuale"
+        ></button>
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template
+    pTemplate="emptymessage"
+    let-columns
+  >
+    <tr>
+      <td
+        [attr.colspan]="columns.length + 1"
+        style="text-align: center"
+      >
+        Nessuna Pec è associata a questa struttura
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+
+<!-- message before selecting a structure ! -->
+<h3
+  *ngIf="!_strutturaSelezionata"
+  style="text-align: center"
+>
+  Nessuna struttura selezionata
+</h3>
+
+<p-dialog
+  appendTo="body"
+  showEffect="fade"
+  [modal]="true"
+  [(visible)]="editingVisibile"
+  styleClass="pec-strutture-dialog"
+  header="Gestisci associazione Pec-Struttura"
+>
+  <div
+    *ngIf="pecInEditing"
+    class="ui-g ui-fluid dialog-content"
+  >
+    <div class="ui-g-12">
+      <p-autoComplete
+        [suggestions]="suggestionsPecAzienda"
+        (completeMethod)="completeMethodPecAzienda($event)"
+        id="idPec"
+        optionLabel="idPec.indirizzo"
+        [(ngModel)]="pecInEditing.pecAzienda"
+        [dropdown]="true"
+        appendTo="body"
+        placeholder="Seleziona la pec da aggiungere"
+        [disabled]="pecInEditing.tipoDiEditing == 'update'"
+      >
+      </p-autoComplete>
+    </div>
+    <div class="ui-g-12">
+      <p-checkbox
+        [(ngModel)]="pecInEditing.principale"
+        [binary]="true"
+      ></p-checkbox>
+      <label
+        for="principale"
+        style="margin-left: 1.25rem"
+        >Principale</label
+      >
+    </div>
+    <div class="ui-g-12">
+      <p-checkbox
+        [(ngModel)]="pecInEditing.propaga"
+        [binary]="true"
+      ></p-checkbox>
+      <label
+        for="propaga"
+        style="margin-left: 1.25rem"
+        >Propaga</label
+      >
+    </div>
+  </div>
+  <ng-template #footer>
+    <div class="ui-dialog-buttonpane ui-helper-clearfix editing-footer">
+      <button
+        type="button"
+        pButton
+        icon="pi pi-check"
+        (click)="salvaPec()"
+        label="Ok"
+      ></button>
+      <button
+        type="button"
+        pButton
+        icon="pi pi-times"
+        (click)="editingVisibile = false"
+        label="Chiudi"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<p-confirmDialog
+  #cd
+  appendTo="body"
+  header="Conferma"
+  icon="pi pi-exclamation-triangle"
+  acceptLabel="Sì"
+  rejectLabel="No"
+  key="eliminaAssociazione"
+>
+</p-confirmDialog>
+
+<p-dialog
+  appendTo="body"
+  showEffect="fade"
+  [modal]="true"
+  [(visible)]="gestoriPecVisible"
+  styleClass="pec-dialog"
+  header="Gestori Pec"
+>
+  <app-gestori-pec
+    [pec]="pecSelezionata"
+    [azienda]="_azienda"
+    
+  ></app-gestori-pec>
+  <ng-template #footer>
+    <div class="ui-dialog-buttonpane ui-helper-clearfix editing-footer">
+      <button
+        type="button"
+        pButton
+        icon="pi pi-times"
+        (click)="gestoriPecVisible = false"
+        label="Chiudi"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  appendTo="body"
+  showEffect="fade"
+  [modal]="true"
+  [(visible)]="pecStruttureVisible"
+  styleClass="pec-dialog"
+  header="Associazioni Pec-Strutture"
+>
+  <app-pec-strutture
+    [pec]="pecSelezionata"
+    [azienda]="_azienda"
+  ></app-pec-strutture>
+  <ng-template #footer>
+    <div class="ui-dialog-buttonpane ui-helper-clearfix editing-footer">
+      <button
+        type="button"
+        pButton
+        icon="pi pi-times"
+        (click)="pecStruttureVisible = false"
+        label="Chiudi"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

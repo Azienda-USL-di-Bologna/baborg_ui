@@ -1,0 +1,61 @@
+<!-- <p-panel header="Importazioni CSV  pregresse:"> <app-tabella-csv-importati [refreshTable]="refreshTable" /> </p-panel>
+ -->
+<div class="page-top">
+  <p-button
+    class="button button-esporta-organigramma-attuale"
+    (click)="showDialogEsportaInCsv()"
+    ><i class="pi pi-download"></i>Esporta organigramma attuale</p-button
+  >
+  <div class="col lg-4 md-4 sm-12 legenda">
+    <div class="legenda-title">Legenda esiti importazioni</div>
+    <ul
+      class="legenda-list"
+      style="list-style: none"
+    >
+      <li>
+        <span style="font-weight: bold">OK:</span>
+        L'import si è concluso con successo.
+      </li>
+      <li>
+        <span style="font-weight: bold">ANOMALIE:</span>
+        L'import si è concluso ma sono state riscontrate anomalie non bloccanti, si veda report CSV.
+      </li>
+      <li>
+        <span style="font-weight: bold">ERRORE BLOCCANTE:</span>
+        L'import si è concluso ma sono stati riscontrati errori per cui il file non è stato caricato. Vedi report CSV.
+      </li>
+    </ul>
+  </div>
+</div>
+<p-panel>
+  <ng-template #header>
+    <div class="header-container">
+      <span class="header-text">Importazioni CSV effettuate</span>
+
+      <div class="buttons-container">
+        <p-button
+          class="button"
+          (click)="showDialogImportaDaCsv()"
+          ><i class="pi pi-plus"></i>Nuova importazione</p-button
+        >
+      </div>
+    </div>
+  </ng-template>
+  <app-tabella-csv-importati
+    [refreshTable]="refreshTable"
+    [azienda]="selectedAzienda"
+  />
+</p-panel>
+
+<!--  dialog  Importa/Esporta csv click-->
+<app-dialog-import-csv
+  [(display)]="displayImporta"
+  [azienda]="selectedAzienda"
+  (displayChange)="showImpotaChange($event)"
+></app-dialog-import-csv>
+
+<app-dialog-export-csv
+  [(display)]="displayEsporta"
+  [azienda]="selectedAzienda"
+  (displayChange)="showEsportaChange($event)"
+></app-dialog-export-csv>

@@ -1,0 +1,288 @@
+:host {
+  height: 100% !important;
+  display: flex;
+  position: relative;
+}
+
+/* The side navigation menu */
+.sidenav {
+  height: 100%;
+  /* 100% Full-height */
+  transition: 0.5s;
+  /* 0.5 second transition effect to slide in the sidenav */
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  background-color: #848484;
+  //border-right:  solid #936;
+  transition: 0.5s;
+  padding-top: 1.25rem;
+  padding-left: 0.5rem;
+  padding: initial;
+  max-width: 60%;
+  display: flex;
+
+  .tree-container-gestione-permessi {
+    padding-right: 0.313rem;
+    padding-bottom: 0.313rem;
+    height: 100%;
+    width: 100%;
+
+    .lib-structures {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+
+      @media screen and (max-width: 1024px) {
+
+        .p-autocomplete-input,
+        .p-inputtext {
+          font-size: 0.813rem;
+        }
+      }
+    }
+  }
+
+  .hamburger {
+    top: 0rem;
+    height: 3.125rem;
+    position: absolute;
+    right: -2.813rem;
+    background-color: grey;
+    padding-top: 0.813rem;
+    /* padding: 0 !important; */
+    margin: 0;
+    border-radius: 0rem 0.188rem 0.188rem 0;
+
+    &:not(.is-active) {
+      background-color: white;
+      padding-top: 0.313rem;
+
+      .hamburger-box {
+        .hamburger-inner {
+          background-color: #936;
+
+          &::before,
+          &::after {
+            background-color: #936;
+          }
+        }
+      }
+    }
+
+    .hamburger-box {
+      .hamburger-inner {
+        top: 0;
+        background-color: white;
+
+        &::before,
+        &::after {
+          background-color: white;
+        }
+      }
+    }
+  }
+}
+
+#openSidenav {
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+/* When you mouse over the navigation links, change their color */
+.sidenav a:hover,
+#openSidenav:hover {
+  color: #936;
+}
+
+/* Position and style the close button (top right corner) */
+.sidenav .closebtn {
+  position: absolute;
+  top: 0;
+  right: 1rem;
+  font-size: 1.625rem;
+  margin-left: 3.125rem;
+  color: #203142;
+  cursor: pointer;
+
+  padding-bottom: 0.438rem;
+}
+
+/* Style page content - use this if you want to push the page content to the right when you open the sidebar */
+.main {
+  transition: margin-left 0.5s;
+  height: calc(100vh - 4.375rem);
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+
+  .toolbar-box {
+    margin-left: 2.875rem;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+  }
+}
+
+@media screen and (max-width: 1024px) {
+  ::ng-deep .lib-structures-tree {
+    .p-autocomplete-ambiti-semantici {
+
+      .p-autocomplete-input,
+      .p-inputtext {
+        font-size: 0.813rem;
+      }
+    }
+  }
+}
+
+.box-streched {
+  height: 100%;
+}
+
+::ng-deep .margin-r-5 {
+  margin-right: 0.313rem !important;
+}
+
+::ng-deep .margin-l-r-5 {
+  margin-left: 0.313rem !important;
+  margin-right: 0.313rem !important;
+}
+
+::ng-deep .margin-b-5 {
+  margin-bottom: 1rem !important;
+}
+
+.margin-l-r-center {
+  align-self: center;
+  margin-left: 0.313rem;
+  margin-right: 0.313rem;
+}
+
+.margin-l-center {
+  align-self: center;
+  margin-left: 0.313rem;
+}
+
+.margin-r-center {
+  align-self: center;
+  margin-right: 0.313rem;
+}
+
+/* On larger screens, where width is greater than , change the style of the sidebar (show the sidebar) */
+@media screen and (min-width: 800px) {
+  .sidenav {
+    width: 34%;
+  }
+
+  .main {
+    margin-left: 34vw;
+  }
+}
+
+@media screen and (max-width: 799px) {
+  .sidenav {
+    width: 0;
+  }
+
+  .main {
+    margin-left: 0;
+  }
+}
+
+/* devono stare dopo i media query per funzionare CLOSE e OPEN slider */
+.width90vw {
+  width: 90vw;
+}
+
+.width30vw {
+  width: 34vw;
+}
+
+.widthZero {
+  width: 0;
+  padding: 0;
+}
+
+.marginLeftZero {
+  margin-left: 0;
+}
+
+.marginLeft30vw {
+  margin-left: 34vw;
+}
+
+::ng-deep body .table-container .p-datatable .p-datatable-tbody>tr>td {
+  border: none;
+  border-top: 0.06rem solid #c8c8c8;
+}
+
+.overflow-hidden {
+  overflow: hidden;
+}
+
+.min-height-0 {
+  min-height: 0;
+}
+
+.dates-row {
+  display: flex;
+}
+
+::ng-deep .table-container {
+  padding-top: 1em;
+  overflow: hidden;
+  flex: 1;
+
+  p-table {
+    .schermo-piccolo {
+      font-size: 0.813rem;
+    }
+
+    .ruolo-piccolo {
+      width: 3.75rem !important;
+    }
+
+    .p-datatable-scrollable-view {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .p-datatable-scrollable-body {
+      max-height: 100% !important;
+      overflow-y: scroll;
+      height: 100% !important;
+    }
+
+    .p-tabview {
+      height: 20rem;
+    }
+
+    .p-tabview .p-tabview-panels {
+      position: -webkit-sticky;
+      position: sticky;
+      top: 0px;
+      height: 20rem;
+    }
+
+    .p-tabview-nav-link {
+      position: inherit !important;
+    }
+
+    .checkbox-column {
+      width: 3rem;
+      max-width: 3rem;
+      text-align: center;
+      border-left: 0.06rem solid rgba(255, 0, 0, 0.001) !important;
+    }
+  }
+}
+
+.backgound-even-row {
+  background-color: #f9f9f9;
+}

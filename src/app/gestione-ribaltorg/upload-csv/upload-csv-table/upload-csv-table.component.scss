@@ -1,0 +1,24 @@
+.containter {
+  height: 100%;
+  flex: 1 1 0;
+}
+
+::ng-deep .container-upload-csv-tabel .p-autocomplete-token {
+  //background-color: #203142 !important;
+  //color: #f4f4f4 !important;
+}
+
+::ng-deep .riga-tablebody {
+  height: 2.313rem !important;
+}
+
+/* ::ng-deep div.p-datatable-scrollable-wrapper {
+  flex-flow: initial;
+} */
+::ng-deep div.d-flex.flex-flow-column.padding-general.content-wrapper.p-fluid {
+  flex-flow: initial;
+}
+
+::ng-deep p-table .p-datatable .p-datatable-scrollable-wrapper .p-datatable-scrollable-body {
+  max-height: initial !important;
+}

@@ -1,0 +1,30 @@
+<div
+  #ufficiContainer
+  class="uffici-container p-col"
+>
+  <!-- Left side -->
+  <div
+    #ufficiList
+    class="content-left"
+  >
+    <lista-uffici [tipologie]="tipologie"></lista-uffici>
+  </div>
+
+  <div
+    #leftSlider
+    class="slider"
+  >
+    <div></div>
+  </div>
+
+  <div
+    #rightSide
+    class="content-right"
+  >
+    <dettaglio-ufficio
+      [tipologie]="tipologie"
+      [utenteConnesso]="utenteConnesso"
+      [azienda]="azienda"
+    ></dettaglio-ufficio>
+  </div>
+</div>

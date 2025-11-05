@@ -1,0 +1,28 @@
+::ng-deep .table-diramazioni .p-datatable-header {
+  height: 2rem;
+  display: flex;
+  align-items: center;
+}
+
+.item-container {
+  align-content: center;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+
+  .icon-container {
+    display: flex;
+    flex-direction: row;
+
+    .delete-icon {
+      cursor: pointer !important;
+      padding-left: 1rem;
+
+      color: #203244;
+
+      &:hover {
+        color: #936;
+      }
+    }
+  }
+}
